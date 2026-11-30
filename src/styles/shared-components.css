@@ -1,0 +1,259 @@
+.section {
+  padding: 76px 0;
+}
+.section-heading {
+  display: flex;
+  align-items: end;
+  justify-content: space-between;
+  margin-bottom: 28px;
+}
+.kicker {
+  display: block;
+  color: #5358c0;
+  letter-spacing: 0.12em;
+  font-size: 11px;
+  font-weight: 800;
+  margin-bottom: 8px;
+}
+.kicker.teal {
+  color: #008f88;
+}
+.kicker.coral {
+  color: #e2715d;
+}
+.kicker.purple {
+  color: #7563bf;
+}
+.section-heading h2,
+.community-copy h2 {
+  font-size: 27.5px;
+  line-height: 1.35;
+  letter-spacing: -0.03em;
+  margin: 0 0 6px;
+}
+.section-heading p,
+.community-copy p {
+  color: #7a8495;
+  font-size: 15px;
+  margin: 0;
+  line-height: 1.7;
+}
+.text-link {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 14px;
+  color: #606b7e;
+  font-weight: 600;
+  padding: 8px 0;
+}
+.text-link:hover {
+  color: var(--indigo);
+}
+.lesson-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 22px;
+}
+.lesson-card {
+  border: 1px solid #e4e8ed;
+  border-radius: 16px;
+  overflow: hidden;
+  background: white;
+  transition: 0.25s ease;
+  position: relative;
+}
+.lesson-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 16px 35px rgba(29, 39, 73, 0.1);
+  border-color: #d8dce5;
+}
+.save-button {
+  position: absolute;
+  z-index: 3;
+  right: 13px;
+  top: 13px;
+  width: 34px;
+  height: 34px;
+  border-radius: 9px;
+  background: rgba(255, 255, 255, 0.92);
+  color: #69748a;
+  display: grid;
+  place-items: center;
+  box-shadow: 0 3px 10px rgba(30, 40, 75, 0.08);
+}
+.save-button.saved,
+.secondary-wide.saved {
+  color: #474db8;
+  background: #eef0ff;
+}
+.save-button.saved svg,
+.secondary-wide.saved svg {
+  fill: currentColor;
+}
+.lesson-visual {
+  width: 100%;
+  height: 156px;
+  display: block;
+  position: relative;
+  overflow: hidden;
+}
+.visual-blue {
+  background: linear-gradient(135deg, #eef1ff, #e9f9f7);
+}
+.visual-amber {
+  background: linear-gradient(135deg, #fff7e5, #f7f1e5);
+}
+.visual-purple {
+  background: linear-gradient(135deg, #f4effb, #f1f5ff);
+}
+.visual-svg {
+  width: 100%;
+  height: 100%;
+}
+.match {
+  position: absolute;
+  left: 13px;
+  top: 13px;
+  color: #4a4fb0;
+  background: rgba(255, 255, 255, 0.9);
+  border: 1px solid rgba(255, 255, 255, 0.7);
+  padding: 4px 8px;
+  border-radius: 6px;
+  font-size: 10px;
+  font-weight: 700;
+}
+.matrix-visual {
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #9b712b;
+  gap: 6px;
+}
+.matrix-bracket {
+  font-family: serif;
+  font-size: 84px;
+  line-height: 0.8;
+  font-weight: 200;
+  opacity: 0.5;
+}
+.matrix-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px 18px;
+  font-family: Georgia, serif;
+  font-size: 18.7px;
+}
+.lesson-body {
+  padding: 18px 18px 14px;
+}
+.badge-row {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+}
+.badge {
+  display: inline-flex;
+  align-items: center;
+  border-radius: 5px;
+  font-size: 10px;
+  font-weight: 700;
+  padding: 4px 7px;
+}
+.badge-indigo {
+  color: #4c50ad;
+  background: #eef0ff;
+}
+.badge-coral {
+  color: #d26452;
+  background: #fff0ec;
+}
+.badge-blue {
+  color: #3271b5;
+  background: #eaf4ff;
+}
+.badge-amber {
+  color: #aa7111;
+  background: #fff4dd;
+}
+.badge-green {
+  color: #277f5a;
+  background: #e9f7ef;
+}
+.badge-purple {
+  color: #7751a8;
+  background: #f3ebfa;
+}
+.lesson-level {
+  margin-left: auto;
+  font-size: 10px;
+  color: #8790a0;
+}
+.lesson-title {
+  display: block;
+  width: 100%;
+  padding: 0;
+  text-align: left;
+  font-size: 19.2px;
+  line-height: 1.45;
+  letter-spacing: -0.025em;
+  font-weight: 700;
+  margin: 12px 0 6px;
+}
+.lesson-title:hover {
+  color: #454bb8;
+}
+.lesson-body > p {
+  color: #778194;
+  font-size: 13px;
+  line-height: 1.65;
+  margin: 0;
+  min-height: 37px;
+}
+.lesson-meta {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+  color: #768195;
+  font-size: 11px;
+  margin: 13px 0;
+}
+.lesson-meta span {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.star {
+  color: #f1a735;
+  fill: currentColor;
+}
+.teacher {
+  border-top: 1px solid #edf0f3;
+  padding-top: 12px;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+.teacher > span {
+  width: 24px;
+  height: 24px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: #e8eaf7;
+  color: #626793;
+  font-size: 10px;
+  font-weight: 700;
+}
+.teacher b {
+  font-size: 11px;
+  color: #5e687a;
+}
+.teacher button {
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  color: #777f8f;
+  font-size: 10px;
+}
