@@ -23,6 +23,57 @@ type EditorStringField = {
   [Key in keyof LessonEditorForm]: LessonEditorForm[Key] extends string ? Key : never;
 }[keyof LessonEditorForm];
 
+const stageRecommendations: LessonStage[][] = [
+  [
+    { name: "도입", time: "5분", teacher: "주제와 관련된 짧은 사례를 제시하고 관찰할 점을 안내합니다.", student: "사례를 살펴보고 알고 있는 내용과 궁금한 점을 나눕니다.", materials: "도입 자료, 기록지", note: "학생의 사전 경험을 존중하고 정답을 먼저 제시하지 않습니다." },
+    { name: "개념 탐구", time: "10분", teacher: "핵심 개념을 설명하고 간단한 예시로 이해를 돕습니다.", student: "예시를 분석하고 개념을 자신의 말로 정리합니다.", materials: "개념 요약 자료", note: "핵심 용어를 확인하고 어려운 용어는 풀어서 설명합니다." },
+    { name: "모둠 탐구", time: "25분", teacher: "모둠별 탐구를 안내하고 관찰과 추론을 돕는 질문을 합니다.", student: "역할을 나누어 자료를 살펴보고 근거와 결과를 기록합니다.", materials: "탐구 자료, 필기 도구", note: "모든 학생이 역할을 맡고 참여할 수 있도록 살핍니다." },
+    { name: "정리 및 성찰", time: "10분", teacher: "모둠 결과를 공유하게 하고 핵심 내용을 정리합니다.", student: "결과를 발표하고 새롭게 알게 된 점이나 남은 질문을 씁니다.", materials: "공유 화면 또는 발표 자료", note: "결과뿐 아니라 탐구 과정과 근거도 함께 돌아봅니다." },
+  ],
+  [
+    { name: "문제 제시", time: "5분", teacher: "수업 주제와 연결되는 생활 속 문제 상황을 제시합니다.", student: "문제 상황에서 해결해야 할 점을 찾아 질문을 만듭니다.", materials: "문제 상황 자료", note: "특정 배경지식이 없어도 문제를 이해할 수 있도록 안내합니다." },
+    { name: "탐구 계획", time: "10분", teacher: "탐구 절차와 자료 활용 방법을 안내합니다.", student: "모둠별로 역할과 해결 절차를 정합니다.", materials: "탐구 계획서", note: "계획이 지나치게 복잡해지지 않도록 범위를 조정합니다." },
+    { name: "해결 활동", time: "25분", teacher: "필요한 자료를 제공하고 중간 점검 질문을 합니다.", student: "자료를 분석해 해결안을 만들고 근거를 정리합니다.", materials: "활동 자료, 모둠 기록지", note: "서로 다른 해결안이 나올 수 있음을 열어 둡니다." },
+    { name: "공유 및 피드백", time: "10분", teacher: "모둠 발표와 동료 피드백을 진행합니다.", student: "해결안과 근거를 공유하고 피드백을 반영합니다.", materials: "발표 자료, 피드백 카드", note: "사람이 아닌 아이디어와 근거에 초점을 두도록 합니다." },
+  ],
+  [
+    { name: "질문 열기", time: "5분", teacher: "주제에 대한 열린 질문을 제시합니다.", student: "개인 생각을 간단히 적고 서로 다른 관점을 확인합니다.", materials: "질문 카드", note: "다양한 관점이 안전하게 표현되도록 대화 규칙을 세웁니다." },
+    { name: "자료 살펴보기", time: "10분", teacher: "비교할 자료와 출처를 안내합니다.", student: "자료의 핵심 정보와 관점을 표시합니다.", materials: "읽기 자료, 표시 도구", note: "자료의 출처와 사실·의견의 차이를 확인합니다." },
+    { name: "근거 토론", time: "25분", teacher: "주장을 뒷받침하는 근거를 묻고 토론을 돕습니다.", student: "주장과 근거를 연결해 의견을 나누고 반론을 검토합니다.", materials: "토론 기록지", note: "발언 기회가 고르게 돌아가도록 조정합니다." },
+    { name: "개별 정리", time: "10분", teacher: "토론의 쟁점을 요약하고 성찰을 안내합니다.", student: "자신의 생각이 어떻게 달라졌는지 근거와 함께 기록합니다.", materials: "성찰 기록지", note: "의견 변화 자체를 정답이나 오답으로 평가하지 않습니다." },
+  ],
+];
+
+const activityRecommendations = [
+  {
+    activityName: "관찰하고 개념 찾기",
+    activityPurpose: "구체적인 사례에서 공통된 특징을 찾아 핵심 개념과 연결합니다.",
+    procedure: "사례 관찰 → 개인별 특징 기록 → 모둠별 비교 → 공통점과 차이 정리",
+    question: "관찰한 사례들에서 공통으로 나타나는 특징은 무엇인가요?",
+    output: "관찰 기록과 핵심 개념 설명",
+    extension: "조건이 다른 사례를 추가해 같은 설명이 적용되는지 비교합니다.",
+    resource: { kind: "활동지" as const, title: "관찰 및 개념 정리 활동지", description: "관찰한 내용, 공통점, 핵심 개념을 기록하는 활동지 예시입니다." },
+  },
+  {
+    activityName: "자료로 문제 해결하기",
+    activityPurpose: "자료를 분석해 문제에 대한 해결안을 근거와 함께 제안합니다.",
+    procedure: "문제 확인 → 자료에서 근거 찾기 → 모둠별 해결안 작성 → 근거 점검 및 보완",
+    question: "자료의 어떤 근거가 제안한 해결안을 가장 잘 뒷받침하나요?",
+    output: "근거를 포함한 모둠별 해결안",
+    extension: "조건이나 관점이 달라졌을 때 해결안이 어떻게 바뀌는지 비교합니다.",
+    resource: { kind: "데이터셋" as const, title: "탐구용 자료 묶음", description: "핵심 정보를 확인하고 해결안의 근거를 찾기 위한 자료 예시입니다." },
+  },
+  {
+    activityName: "모둠별 설명 모델 만들기",
+    activityPurpose: "탐구 결과를 정리해 다른 사람이 이해할 수 있는 설명 모델로 표현합니다.",
+    procedure: "결과 정리 → 핵심 관계 선택 → 설명 모델 제작 → 동료 검토 후 수정",
+    question: "우리의 설명 모델은 결과를 얼마나 잘 설명하며, 어떤 한계가 있나요?",
+    output: "설명 모델과 근거를 담은 짧은 발표",
+    extension: "새로운 사례에 모델을 적용하고 설명이 어려운 부분을 개선합니다.",
+    resource: { kind: "참고문헌" as const, title: "추가 탐구 참고 자료", description: "수업 주제와 관련된 배경 지식 및 후속 탐구 자료 예시입니다." },
+  },
+];
+
 function EditorField({
   form,
   update,
@@ -150,6 +201,79 @@ export default function LessonEditor({
         { id: `resource-${Date.now()}`, kind: "활동지", title: "", description: "", url: "" },
       ],
     }));
+  const recommendCurrentStep = () => {
+    const requiredFields = [
+      form.title,
+      form.grade,
+      form.duration,
+      form.type,
+      form.intro,
+      form.connection,
+      form.objectives,
+      form.prerequisite,
+      ...form.subjects.flatMap((subject) => [subject.name, subject.unit, subject.concept]),
+    ];
+    if (!requiredFields.every((value) => value.trim())) {
+      window.alert(
+        "AI 추천을 받으려면 Step 1과 Step 2의 모든 입력란을 먼저 채워 주세요. 선수학습 요소가 없다면 '해당 없음'이라고 적어 주세요.",
+      );
+      return;
+    }
+
+    if (step === 2) {
+      const recommendation = stageRecommendations[Math.floor(Math.random() * stageRecommendations.length)];
+      if (!stages.length) {
+        setStages(recommendation);
+        onNotify("수업 단계 예시를 추가했어요. 수업에 맞게 수정해 주세요.");
+        return;
+      }
+      const stageFields: (keyof LessonStage)[] = ["name", "time", "teacher", "student", "materials", "note"];
+      const hasEmptyFields = stages.some((stage) => stageFields.some((key) => !stage[key].trim()));
+      if (!hasEmptyFields) {
+        onNotify("추천을 넣을 빈 입력란이 없어요.");
+        return;
+      }
+      setStages((current) => current.map((stage, index) => {
+        const suggestion = recommendation[index % recommendation.length];
+        return {
+          name: stage.name.trim() ? stage.name : suggestion.name,
+          time: stage.time.trim() ? stage.time : suggestion.time,
+          teacher: stage.teacher.trim() ? stage.teacher : suggestion.teacher,
+          student: stage.student.trim() ? stage.student : suggestion.student,
+          materials: stage.materials.trim() ? stage.materials : suggestion.materials,
+          note: stage.note.trim() ? stage.note : suggestion.note,
+        };
+      }));
+      onNotify("빈 입력란에 추천 예시를 채웠어요. 수업에 맞게 다듬어 주세요.");
+      return;
+    }
+
+    const recommendation = activityRecommendations[Math.floor(Math.random() * activityRecommendations.length)];
+    const activityKeys = ["activityName", "activityPurpose", "procedure", "question", "output", "extension"] as const;
+    const hasEmptyActivity = activityKeys.some((key) => !form[key].trim());
+    const hasEmptyResource = form.resources.some((resource) => !resource.title.trim() || !resource.description.trim());
+    if (!hasEmptyActivity && form.resources.length > 0 && !hasEmptyResource) {
+      onNotify("추천을 넣을 빈 입력란이 없어요.");
+      return;
+    }
+    setForm((current) => ({
+      ...current,
+      activityName: current.activityName.trim() ? current.activityName : recommendation.activityName,
+      activityPurpose: current.activityPurpose.trim() ? current.activityPurpose : recommendation.activityPurpose,
+      procedure: current.procedure.trim() ? current.procedure : recommendation.procedure,
+      question: current.question.trim() ? current.question : recommendation.question,
+      output: current.output.trim() ? current.output : recommendation.output,
+      extension: current.extension.trim() ? current.extension : recommendation.extension,
+      resources: current.resources.length
+        ? current.resources.map((resource) => ({
+            ...resource,
+            title: resource.title.trim() ? resource.title : recommendation.resource.title,
+            description: resource.description.trim() ? resource.description : recommendation.resource.description,
+          }))
+        : [{ ...recommendation.resource, id: `resource-${Date.now()}`, url: "" }],
+    }));
+    onNotify("빈 입력란에 추천 예시를 채웠어요. 수업에 맞게 다듬어 주세요.");
+  };
   const next = () => {
     if (step === 0 && !form.title.trim()) {
       setError("수업 제목은 꼭 입력해 주세요.");
@@ -226,6 +350,14 @@ export default function LessonEditor({
               <h1>{editorSteps[step].title}</h1>
               <p>{editorSteps[step].short}. 작성 내용은 언제든 수정할 수 있어요.</p>
             </div>
+            {(step === 2 || step === 3) && (
+              <div className="ai-recommend-row">
+                <span>Step 1·2의 필수 입력을 확인한 뒤 예시 중 하나를 적용해요.</span>
+                <button type="button" className="ai-recommend-button" onClick={recommendCurrentStep}>
+                  <Icon name="star" size={15} /> AI 추천
+                </button>
+              </div>
+            )}
 
             {step === 0 && (
               <div className="editor-fields">

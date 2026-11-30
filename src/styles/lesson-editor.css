@@ -143,6 +143,36 @@
   color: #828b9b;
   font-size: 12px;
 }
+.ai-recommend-row {
+  margin-top: 18px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.ai-recommend-row > span {
+  color: #7e8899;
+  font-size: 12px;
+}
+.ai-recommend-button {
+  min-height: 36px;
+  padding: 0 13px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  border: 1px solid #d6d8f2;
+  border-radius: 9px;
+  color: #4148a8;
+  background: #f4f4ff;
+  font-size: 12px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.ai-recommend-button:hover {
+  border-color: #aeb3e4;
+  background: #ececff;
+}
 .editor-fields {
   padding-top: 22px;
   display: grid;
