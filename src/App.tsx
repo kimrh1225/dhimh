@@ -957,6 +957,71 @@ function MyLibraryWorkspace({
   );
 }
 
+type LessonEditorForm = {
+  title: string;
+  grade: string;
+  primary: string;
+  secondary: string;
+  unit: string;
+  duration: string;
+  type: string;
+  intro: string;
+  primaryConcept: string;
+  secondaryConcept: string;
+  connection: string;
+  objectives: string;
+  prerequisite: string;
+  activityName: string;
+  activityPurpose: string;
+  procedure: string;
+  question: string;
+  output: string;
+  extension: string;
+  assessment: string;
+  criteria: string;
+  notes: string;
+  visibility: string;
+  tags: string;
+};
+
+function EditorField({
+  form,
+  update,
+  label,
+  field,
+  placeholder,
+  multiline = false,
+  hint,
+}: {
+  form: LessonEditorForm;
+  update: (field: keyof LessonEditorForm, value: string) => void;
+  label: string;
+  field: keyof LessonEditorForm;
+  placeholder?: string;
+  multiline?: boolean;
+  hint?: string;
+}) {
+  return (
+    <label className={`editor-field ${multiline ? "wide" : ""}`}>
+      <span>{label}</span>
+      {multiline ? (
+        <textarea
+          value={form[field]}
+          onChange={(event) => update(field, event.target.value)}
+          placeholder={placeholder}
+        />
+      ) : (
+        <input
+          value={form[field]}
+          onChange={(event) => update(field, event.target.value)}
+          placeholder={placeholder}
+        />
+      )}
+      {hint && <small>{hint}</small>}
+    </label>
+  );
+}
+
 const editorSteps = [
   { title: "기본 정보", short: "수업의 기본 내용을 입력해요" },
   { title: "융합 개념 및 학습 목표", short: "교과 간 연결을 설계해요" },
@@ -980,7 +1045,7 @@ function LessonEditor({
   const [preview, setPreview] = useState(false);
   const [error, setError] = useState("");
   const [savedDraftId, setSavedDraftId] = useState<string | undefined>();
-  const [form, setForm] = useState(() => ({
+  const [form, setForm] = useState<LessonEditorForm>(() => ({
     title: initialLesson?.title ?? "",
     grade: initialLesson?.grade ?? "영재학교 1학년",
     primary: initialLesson?.subjects[0]?.name ?? "물리학",
@@ -1014,7 +1079,7 @@ function LessonEditor({
     { name: "정리 및 성찰", time: "10분", teacher: "", student: "", materials: "", note: "" },
   ]);
 
-  const update = (key: keyof typeof form, value: string) =>
+  const update = (key: keyof LessonEditorForm, value: string) =>
     setForm((current) => ({ ...current, [key]: value }));
   const next = () => {
     if (step === 0 && !form.title.trim()) {
@@ -1037,38 +1102,6 @@ function LessonEditor({
       return copy;
     });
   };
-
-  const Field = ({
-    label,
-    field,
-    placeholder,
-    multiline = false,
-    hint,
-  }: {
-    label: string;
-    field: keyof typeof form;
-    placeholder?: string;
-    multiline?: boolean;
-    hint?: string;
-  }) => (
-    <label className={`editor-field ${multiline ? "wide" : ""}`}>
-      <span>{label}</span>
-      {multiline ? (
-        <textarea
-          value={form[field]}
-          onChange={(event) => update(field, event.target.value)}
-          placeholder={placeholder}
-        />
-      ) : (
-        <input
-          value={form[field]}
-          onChange={(event) => update(field, event.target.value)}
-          placeholder={placeholder}
-        />
-      )}
-      {hint && <small>{hint}</small>}
-    </label>
-  );
 
   return (
     <div className="editor-overlay" role="dialog" aria-modal="true" aria-label="수업안 만들기">
@@ -1127,18 +1160,18 @@ function LessonEditor({
 
             {step === 0 && (
               <div className="editor-fields">
-                <Field
+                <EditorField form={form} update={update}
                   label="수업 제목 *"
                   field="title"
                   placeholder="예: 소리의 파동과 음악의 화음"
                 />
-                <Field label="대상 학년" field="grade" />
-                <Field label="기준 교과" field="primary" />
-                <Field label="융합 교과" field="secondary" />
-                <Field label="교육과정 단원" field="unit" />
-                <Field label="예상 수업 시간" field="duration" />
-                <Field label="수업 유형" field="type" />
-                <Field
+                <EditorField form={form} update={update} label="대상 학년" field="grade" />
+                <EditorField form={form} update={update} label="기준 교과" field="primary" />
+                <EditorField form={form} update={update} label="융합 교과" field="secondary" />
+                <EditorField form={form} update={update} label="교육과정 단원" field="unit" />
+                <EditorField form={form} update={update} label="예상 수업 시간" field="duration" />
+                <EditorField form={form} update={update} label="수업 유형" field="type" />
+                <EditorField form={form} update={update}
                   label="수업 소개"
                   field="intro"
                   multiline
@@ -1149,15 +1182,15 @@ function LessonEditor({
             )}
             {step === 1 && (
               <div className="editor-fields">
-                <Field label="기준 교과 핵심 개념" field="primaryConcept" />
-                <Field label="융합 교과 핵심 개념" field="secondaryConcept" />
-                <Field
+                <EditorField form={form} update={update} label="기준 교과 핵심 개념" field="primaryConcept" />
+                <EditorField form={form} update={update} label="융합 교과 핵심 개념" field="secondaryConcept" />
+                <EditorField form={form} update={update}
                   label="교과 간 연결 설명"
                   field="connection"
                   multiline
                   placeholder="두 교과의 개념이 수업 안에서 어떻게 연결되는지 설명해 주세요."
                 />
-                <Field
+                <EditorField form={form} update={update}
                   label="학습 목표"
                   field="objectives"
                   multiline
@@ -1165,7 +1198,7 @@ function LessonEditor({
                     "학생은 주파수와 음높이의 관계를 설명할 수 있다.\n학생은 배음과 공명 현상으로 악기의 소리를 분석할 수 있다."
                   }
                 />
-                <Field
+                <EditorField form={form} update={update}
                   label="선수학습 요소"
                   field="prerequisite"
                   multiline
@@ -1255,16 +1288,16 @@ function LessonEditor({
             )}
             {step === 3 && (
               <div className="editor-fields">
-                <Field
+                <EditorField form={form} update={update}
                   label="활동명"
                   field="activityName"
                   placeholder="예: 화음을 눈으로 관찰하기"
                 />
-                <Field label="활동 목적" field="activityPurpose" />
-                <Field label="활동 절차" field="procedure" multiline />
-                <Field label="탐구 질문" field="question" multiline />
-                <Field label="예상 결과물" field="output" multiline />
-                <Field
+                <EditorField form={form} update={update} label="활동 목적" field="activityPurpose" />
+                <EditorField form={form} update={update} label="활동 절차" field="procedure" multiline />
+                <EditorField form={form} update={update} label="탐구 질문" field="question" multiline />
+                <EditorField form={form} update={update} label="예상 결과물" field="output" multiline />
+                <EditorField form={form} update={update}
                   label="심화 활동"
                   field="extension"
                   multiline
@@ -1284,21 +1317,21 @@ function LessonEditor({
             )}
             {step === 4 && (
               <div className="editor-fields">
-                <Field
+                <EditorField form={form} update={update}
                   label="평가 방법"
                   field="assessment"
                   multiline
                   placeholder="관찰 평가, 모둠 산출물 평가, 자기 성찰 등"
                 />
-                <Field
+                <EditorField form={form} update={update}
                   label="평가 기준"
                   field="criteria"
                   multiline
                   placeholder="추론, 탐구, 창의성, 융합적 이해를 중심으로 작성해 주세요."
                 />
-                <Field label="교사 참고사항" field="notes" multiline />
-                <Field label="공개 여부" field="visibility" />
-                <Field label="태그" field="tags" hint="쉼표로 구분해 주세요." />
+                <EditorField form={form} update={update} label="교사 참고사항" field="notes" multiline />
+                <EditorField form={form} update={update} label="공개 여부" field="visibility" />
+                <EditorField form={form} update={update} label="태그" field="tags" hint="쉼표로 구분해 주세요." />
                 <div className="publish-check">
                   <span>
                     <Icon name="check" size={16} />

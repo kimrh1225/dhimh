@@ -1033,6 +1033,7 @@ footer {
   overflow-y: auto;
   background: #f7f8fb;
   animation: detail-in 0.25s ease;
+  font-family: "Noto Sans KR", sans-serif;
 }
 .editor-top {
   height: 64px;
@@ -1055,7 +1056,7 @@ footer {
 .editor-top-actions > span {
   margin-right: 6px;
   color: #929aa8;
-  font-size: 10px;
+  font-size: 12px;
 }
 .editor-ghost,
 .editor-preview-button {
@@ -1065,7 +1066,7 @@ footer {
   border-radius: 8px;
   color: #626d80;
   background: white;
-  font-size: 10px;
+  font-size: 12px;
   font-weight: 600;
 }
 .editor-preview-button {
@@ -1101,7 +1102,7 @@ footer {
   border-radius: 50%;
   color: #929aa8;
   background: white;
-  font-size: 10px;
+  font-size: 12px;
 }
 .editor-progress button.active > span,
 .editor-progress button.complete > span {
@@ -1116,11 +1117,11 @@ footer {
 }
 .editor-progress small {
   color: #a0a7b2;
-  font-size: 10px;
+  font-size: 12px;
 }
 .editor-progress b {
   color: #778194;
-  font-size: 10px;
+  font-size: 12px;
   white-space: nowrap;
 }
 .editor-progress button.active b {
@@ -1156,19 +1157,19 @@ footer {
 }
 .editor-form-heading > span {
   color: #4d53b5;
-  font-size: 10px;
+  font-size: 12px;
   font-weight: 800;
   letter-spacing: 0.1em;
 }
 .editor-form-heading h1 {
   margin: 5px 0 5px;
-  font-size: 23.1px;
+  font-size: 27.72px;
   letter-spacing: -0.03em;
 }
 .editor-form-heading p {
   margin: 0;
   color: #828b9b;
-  font-size: 10px;
+  font-size: 12px;
 }
 .editor-fields {
   padding-top: 22px;
@@ -1187,7 +1188,7 @@ footer {
 .editor-field > span,
 .stage-fields label > span {
   color: #4c576a;
-  font-size: 10px;
+  font-size: 12px;
   font-weight: 700;
 }
 .editor-field input,
@@ -1200,7 +1201,7 @@ footer {
   outline: 0;
   color: #313b4e;
   background: white;
-  font-size: 11px;
+  font-size: 13.2px;
 }
 .editor-field input {
   height: 39px;
@@ -1221,7 +1222,7 @@ footer {
 }
 .editor-field small {
   color: #959daa;
-  font-size: 10px;
+  font-size: 12px;
 }
 .editor-error {
   margin-top: 15px;
@@ -1229,7 +1230,7 @@ footer {
   border-radius: 7px;
   color: #b75043;
   background: #fff0ed;
-  font-size: 10px;
+  font-size: 12px;
 }
 .editor-navigation {
   margin-top: 27px;
@@ -1243,7 +1244,7 @@ footer {
   height: 38px;
   padding: 0 17px;
   border-radius: 8px;
-  font-size: 10px;
+  font-size: 12px;
   font-weight: 700;
 }
 .editor-back {
@@ -1274,13 +1275,13 @@ footer {
 }
 .preview-label span {
   color: #555bb9;
-  font-size: 10px;
+  font-size: 12px;
   font-weight: 800;
   letter-spacing: 0.1em;
 }
 .preview-label em {
   color: #9099a8;
-  font-size: 10px;
+  font-size: 12px;
   font-style: normal;
 }
 .preview-card {
@@ -1296,7 +1297,7 @@ footer {
 }
 .preview-card h2 {
   margin: 12px 0 6px;
-  font-size: 18.7px;
+  font-size: 22.44px;
   line-height: 1.4;
   letter-spacing: -0.03em;
 }
@@ -1304,7 +1305,7 @@ footer {
   min-height: 32px;
   margin: 0;
   color: #7a8496;
-  font-size: 10px;
+  font-size: 12px;
   line-height: 1.6;
 }
 .preview-meta {
@@ -1318,7 +1319,7 @@ footer {
   align-items: center;
   gap: 3px;
   color: #747f91;
-  font-size: 10px;
+  font-size: 12px;
 }
 .preview-card hr {
   height: 1px;
@@ -1327,7 +1328,7 @@ footer {
   background: #e9ecf0;
 }
 .preview-card > b {
-  font-size: 11px;
+  font-size: 13.2px;
 }
 .preview-stages {
   margin-top: 9px;
@@ -1351,15 +1352,15 @@ footer {
   border-radius: 50%;
   color: #4c52b4;
   background: #e9ebfb;
-  font-size: 10px;
+  font-size: 12px;
 }
 .preview-stages b {
-  font-size: 10px;
+  font-size: 12px;
 }
 .preview-stages em {
   margin-left: auto;
   color: #818a99;
-  font-size: 10px;
+  font-size: 12px;
   font-style: normal;
 }
 .preview-tip {
@@ -1371,7 +1372,7 @@ footer {
   border-radius: 7px;
   color: #657083;
   background: #eef8f6;
-  font-size: 10px;
+  font-size: 12px;
 }
 .editor-workspace.preview-mode {
   display: block;
@@ -1392,11 +1393,11 @@ footer {
   margin-bottom: 10px;
 }
 .stage-summary b {
-  font-size: 11px;
+  font-size: 13.2px;
 }
 .stage-summary span {
   color: #5359b6;
-  font-size: 10px;
+  font-size: 12px;
 }
 .stage-form {
   margin-bottom: 10px;
@@ -1417,7 +1418,7 @@ footer {
   border-radius: 6px;
   color: #4c52b2;
   background: #eceeff;
-  font-size: 10px;
+  font-size: 12px;
   font-weight: 700;
 }
 .stage-form-head input {
@@ -1437,7 +1438,7 @@ footer {
   color: #7c8696;
   border-radius: 5px;
   background: #f4f5f7;
-  font-size: 11px;
+  font-size: 13.2px;
 }
 .stage-fields {
   margin-top: 11px;
@@ -1454,7 +1455,7 @@ footer {
   height: 55px;
   padding: 7px;
   resize: vertical;
-  font-size: 10px;
+  font-size: 12px;
 }
 .add-stage,
 .resource-upload {
@@ -1468,7 +1469,7 @@ footer {
   border-radius: 9px;
   color: #5157b3;
   background: #fafaff;
-  font-size: 10px;
+  font-size: 12px;
   font-weight: 700;
 }
 .resource-upload {
@@ -1483,7 +1484,7 @@ footer {
 .resource-upload small {
   margin-top: 3px;
   color: #8d96a5;
-  font-size: 10px;
+  font-size: 12px;
   font-weight: 400;
 }
 .publish-check {
@@ -1504,12 +1505,12 @@ footer {
   background: #24a398;
 }
 .publish-check b {
-  font-size: 10px;
+  font-size: 12px;
 }
 .publish-check p {
   margin: 2px 0 0;
   color: #758193;
-  font-size: 10px;
+  font-size: 12px;
 }
 
 .library-page {
@@ -1519,6 +1520,7 @@ footer {
   overflow-y: auto;
   background: #f7f8fb;
   animation: detail-in 0.25s ease;
+  font-family: "Noto Sans KR", sans-serif;
 }
 .library-heading {
   background: linear-gradient(110deg, #f8f8ff, #f2faf9);
@@ -1537,7 +1539,7 @@ footer {
   align-items: center;
   gap: 8px;
   color: #929aaa;
-  font-size: 10px;
+  font-size: 12px;
 }
 .library-breadcrumb b {
   color: #616c7e;
@@ -1550,13 +1552,13 @@ footer {
 }
 .library-title-row h1 {
   margin: 5px 0 6px;
-  font-size: 30.8px;
+  font-size: 36.96px;
   letter-spacing: -0.04em;
 }
 .library-title-row p {
   margin: 0;
   color: #737e91;
-  font-size: 14px;
+  font-size: 16.8px;
 }
 .library-total {
   display: flex;
@@ -1568,10 +1570,10 @@ footer {
   border-radius: 10px;
   color: #555bb8;
   background: rgba(255, 255, 255, 0.8);
-  font-size: 11px;
+  font-size: 13.2px;
 }
 .library-total b {
-  font-size: 15px;
+  font-size: 18px;
 }
 .library-content {
   padding: 24px 0 60px;
@@ -1598,7 +1600,7 @@ footer {
   border-radius: 9px;
   color: #687388;
   white-space: nowrap;
-  font-size: 11px;
+  font-size: 13.2px;
 }
 .library-tabs button.active {
   color: #4147aa;
@@ -1613,7 +1615,7 @@ footer {
   border-radius: 99px;
   color: #8992a2;
   background: #f0f2f5;
-  font-size: 10px;
+  font-size: 12px;
 }
 .library-tabs button.active span {
   color: #474db1;
@@ -1636,7 +1638,7 @@ footer {
   border: 0;
   outline: 0;
   color: #263148;
-  font-size: 11px;
+  font-size: 13.2px;
 }
 .library-list {
   display: flex;
@@ -1686,7 +1688,7 @@ footer {
   gap: 5px;
   color: #858e9d;
   white-space: nowrap;
-  font-size: 10px;
+  font-size: 12px;
 }
 .publication-status i {
   width: 6px;
@@ -1702,13 +1704,13 @@ footer {
 }
 .library-card-main h2 {
   margin: 9px 0 4px;
-  font-size: 18px;
+  font-size: 21.6px;
   letter-spacing: -0.02em;
 }
 .library-card-main > p {
   margin: 0;
   color: #737e91;
-  font-size: 11px;
+  font-size: 13.2px;
   line-height: 1.6;
 }
 .library-meta {
@@ -1717,7 +1719,7 @@ footer {
   gap: 8px;
   margin-top: 11px;
   color: #929aaa;
-  font-size: 10px;
+  font-size: 12px;
 }
 .library-meta i {
   width: 3px;
@@ -1738,7 +1740,7 @@ footer {
   border-radius: 7px;
   color: #687388;
   background: white;
-  font-size: 10px;
+  font-size: 12px;
 }
 .library-actions button:hover {
   border-color: #bfc3e1;
@@ -1762,7 +1764,7 @@ footer {
   border-radius: 8px;
   color: #707b8e;
   background: #f7f8fc;
-  font-size: 10px;
+  font-size: 12px;
   line-height: 1.5;
 }
 .library-inline-preview b {
@@ -1789,12 +1791,12 @@ footer {
 }
 .library-empty h2 {
   margin: 14px 0 5px;
-  font-size: 18px;
+  font-size: 21.6px;
 }
 .library-empty p {
   margin: 0;
   color: #838d9c;
-  font-size: 11px;
+  font-size: 13.2px;
 }
 .library-empty button {
   height: 34px;
@@ -1803,7 +1805,7 @@ footer {
   border-radius: 8px;
   color: white;
   background: #494fb4;
-  font-size: 10px;
+  font-size: 12px;
   font-weight: 700;
 }
 .explorer-page {
@@ -1813,6 +1815,13 @@ footer {
   overflow-y: auto;
   background: #f7f8fb;
   animation: detail-in 0.25s ease;
+  font-family: "Noto Sans KR", sans-serif;
+}
+.explorer-page button,
+.explorer-page input,
+.explorer-page select,
+.explorer-page textarea {
+  font-family: inherit;
 }
 .explorer-heading {
   background: linear-gradient(110deg, #f7f8ff, #f2faf9);
@@ -1974,7 +1983,7 @@ footer {
   border: 1px solid #9ba4b3;
   border-radius: 50%;
   color: #818a99;
-  font-family: serif;
+  font-family: inherit;
   font-size: 13px;
 }
 .sample-notice p {
@@ -3114,5 +3123,23 @@ footer {
   }
   .detail-stats {
     flex-wrap: wrap;
+  }
+}
+
+@media (max-width: 680px) {
+  .library-page .library-title-row h1 {
+    font-size: 31px;
+  }
+  .library-page .library-title-row p {
+    font-size: 13px;
+  }
+  .library-page .library-total b {
+    font-size: 15px;
+  }
+  .library-page .library-tabs button {
+    font-size: 12px;
+  }
+  .library-page .library-tabs button span {
+    font-size: 11px;
   }
 }
