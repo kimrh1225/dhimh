@@ -1,5 +1,5 @@
 import { Icon } from "../components/Icon";
-import { curricula, recentPlans, themes } from "../data";
+import { curricula, isSTEMSubject, recentPlans, themes } from "../data";
 import type { Lesson } from "../types";
 
 type HomePageProps = {
@@ -85,7 +85,7 @@ export default function HomePage({
                         <span>
                           <b>{lesson.title}</b>
                           <small>
-                            {lesson.subjects.map((s) => s.name).join(" × ")} · {lesson.time}
+                            {lesson.subjects.filter((s) => isSTEMSubject(s.name)).map((s) => s.name).join(" × ")} · {lesson.time}
                           </small>
                         </span>
                         <Icon name="chevron" size={16} />
@@ -101,7 +101,7 @@ export default function HomePage({
             </form>
             <div className="popular">
               <b>인기 검색어</b>
-              {["파동과 음악", "AI 윤리", "게임이론", "프랙탈"].map((word) => (
+              {["황금각", "염료감응 태양전지", "베이즈 정리", "재현성 위기"].map((word) => (
                 <button
                   key={word}
                   onClick={() => {
@@ -179,7 +179,7 @@ export default function HomePage({
                 className="theme-card"
                 key={theme.title}
                 onClick={() => {
-                  setQuery(theme.title.split(" ")[0]);
+                  setQuery(theme.searchTerm);
                   setSearchOpen(true);
                   window.scrollTo({ top: 0, behavior: "smooth" });
                 }}
@@ -209,9 +209,9 @@ export default function HomePage({
                 <br />또 다른 배움이 됩니다
               </h2>
               <p>
-                직접 만든 융합 수업안을 공유하고, 동료 교사의
+                문서로 정리한 영재학교 융합 수업안 예시를 살펴보고,
                 <br />
-                피드백으로 함께 발전시켜 보세요.
+                필요한 내용을 바탕으로 새 수업안을 설계해 보세요.
               </p>
               <button
                 className="outline-button"
@@ -221,25 +221,22 @@ export default function HomePage({
               </button>
               <div className="community-stats">
                 <span>
-                  <b>1,248</b>
-                  <small>공유된 수업안</small>
+                  <b>12</b>
+                  <small>문서 기반 예시 수업안</small>
                 </span>
                 <i />
                 <span>
-                  <b>3,560</b>
-                  <small>함께하는 선생님</small>
+                  <b>1–3학년</b>
+                  <small>수업 대상 학년</small>
                 </span>
               </div>
             </div>
             <div className="recent-panel">
               <div className="recent-head">
-                <b>최근 공유된 수업안</b>
-                <button>
-                  더보기 <Icon name="chevron" size={14} />
-                </button>
+                <b>문서 기반 예시 수업안</b>
               </div>
               {recentPlans.map((plan) => (
-                <button className="recent-item" key={plan.title}>
+                <button className="recent-item" key={plan.title} onClick={() => onOpenLesson(plan.lesson)}>
                   <span className={`recent-icon tone-${plan.tone}`}>
                     <Icon
                       name={
@@ -251,13 +248,10 @@ export default function HomePage({
                   <span className="recent-copy">
                     <small>{plan.pair}</small>
                     <b>{plan.title}</b>
-                    <em>
-                      {plan.teacher} 선생님 · {plan.ago}
-                    </em>
+                    <em>{plan.lesson.grade} · {plan.lesson.time}</em>
                   </span>
                   <span className="recent-save">
-                    <Icon name="bookmark" size={14} />
-                    {plan.saves}
+                    <Icon name="chevron" size={14} />
                   </span>
                 </button>
               ))}

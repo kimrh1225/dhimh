@@ -1,152 +1,48 @@
 import { FractalVisual, MatrixVisual, WaveVisual } from "./components/LessonVisuals";
-import type { Lesson } from "./types";
+import lessonContent from "./lesson-content.json";
+import type { Lesson, LessonAssessment, LessonConcept, LessonCurriculumLink, LessonObjective, LessonPlanStep, LessonResource } from "./types";
 
-export const lessons: Lesson[] = [
-  {
-    id: 1,
-    title: "소리의 파동과 음악의 화음",
-    description: "파동의 중첩과 주파수 비를 실험하며 협화음의 원리를 탐구하는 참여형 수업",
-    subjects: [
-      { name: "물리학", tone: "indigo" },
-      { name: "음악", tone: "coral" },
-    ],
-    grade: "영재학교 1학년",
-    time: "50분",
-    teacher: "김하늘 선생님",
-    rating: "4.9",
-    saves: 284,
-    accent: "blue",
-    visual: <WaveVisual />,
-  },
-  {
-    id: 2,
-    title: "게임이론으로 설계하는 합리적 선택",
-    description: "죄수의 딜레마와 반복 게임을 통해 개인의 선택과 사회적 효율을 분석합니다.",
-    subjects: [
-      { name: "수학", tone: "blue" },
-      { name: "경제학", tone: "amber" },
-    ],
-    grade: "고등 1–2학년",
-    time: "2차시",
-    teacher: "이도윤 선생님",
-    rating: "4.8",
-    saves: 197,
-    accent: "amber",
-    visual: <MatrixVisual />,
-  },
-  {
-    id: 3,
-    title: "대칭과 프랙탈, 자연이 만든 아름다움",
-    description: "수학적 규칙을 발견하고 나만의 생성형 패턴 작품을 만드는 프로젝트 수업",
-    subjects: [
-      { name: "수학", tone: "blue" },
-      { name: "미술", tone: "coral" },
-    ],
-    grade: "고등 전학년",
-    time: "4차시",
-    teacher: "박서연 선생님",
-    rating: "4.9",
-    saves: 243,
-    accent: "purple",
-    visual: <FractalVisual />,
-  },
-];
+type RawLesson = {
+  id: number;
+  title: string;
+  description: string;
+  metadata: Record<string, string>;
+  overview: string;
+  objectives: string[];
+  curriculum: LessonCurriculumLink[];
+  concepts: string[];
+  stages: LessonPlanStep[];
+  resources: LessonResource[];
+  assessmentIntro: string;
+  assessment: LessonAssessment[];
+  designNotes: string[];
+};
 
-export const themes = [
-  {
-    icon: "atom",
-    subjects: "물리학 × 체육",
-    title: "스포츠 속 포물선 운동",
-    count: 12,
-    tone: "indigo",
-  },
-  {
-    icon: "leaf",
-    subjects: "생명과학 × 문학",
-    title: "사랑의 생물학과 문학적 표현",
-    count: 8,
-    tone: "green",
-  },
-  {
-    icon: "palette",
-    subjects: "화학 × 미술",
-    title: "색채와 안료의 화학",
-    count: 15,
-    tone: "coral",
-  },
-  {
-    icon: "cpu",
-    subjects: "정보과학 × 철학",
-    title: "인공지능과 윤리적 판단",
-    count: 21,
-    tone: "purple",
-  },
-];
+const toneFor = (subject: string) => {
+  if (/수학|정보/.test(subject)) return "blue";
+  if (/화학|미술|윤리/.test(subject)) return "coral";
+  if (/생명|사회|경제/.test(subject)) return "green";
+  if (/물리|지구/.test(subject)) return "indigo";
+  return "purple";
+};
 
-export const curricula = [
-  {
-    name: "수학",
-    icon: "function",
-    detail: "대수 · 해석 · 기하 · 확률과 통계",
-    count: 48,
-    tone: "blue",
-  },
-  {
-    name: "물리학",
-    icon: "atom",
-    detail: "역학 · 전자기 · 파동 · 현대물리",
-    count: 36,
-    tone: "indigo",
-  },
-  {
-    name: "화학",
-    icon: "flask",
-    detail: "물질 · 반응 · 에너지 · 화학 평형",
-    count: 31,
-    tone: "coral",
-  },
-  {
-    name: "생명과학",
-    icon: "leaf",
-    detail: "세포 · 유전 · 생태 · 항상성",
-    count: 29,
-    tone: "green",
-  },
-  {
-    name: "정보과학",
-    icon: "cpu",
-    detail: "알고리즘 · 데이터 · AI · 컴퓨팅",
-    count: 42,
-    tone: "purple",
-  },
-];
+const iconFor = (lesson: Pick<RawLesson, "title" | "description">) => {
+  const text = `${lesson.title} ${lesson.description}`;
+  if (/태양|잎|생명|물고기|생태|감염|수면/.test(text)) return "leaf";
+  if (/그림|평면|미술|표현/.test(text)) return "palette";
+  if (/데이터|코드|시뮬레이션|재현/.test(text)) return "cpu";
+  if (/행성|우주|파동|물리/.test(text)) return "atom";
+  return "function";
+};
 
-export const recentPlans = [
-  {
-    title: "운동과 인체의 에너지 대사",
-    pair: "생명과학 × 체육",
-    teacher: "정민재",
-    ago: "2시간 전",
-    saves: 32,
-    tone: "green",
-  },
-  {
-    title: "도시의 온도를 낮추는 수학",
-    pair: "수학 × 환경",
-    teacher: "윤가은",
-    ago: "어제",
-    saves: 24,
-    tone: "blue",
-  },
-  {
-    title: "별의 스펙트럼을 시로 읽기",
-    pair: "물리학 × 문학",
-    teacher: "최유진",
-    ago: "2일 전",
-    saves: 19,
-    tone: "purple",
-  },
-];
+const namedText = (value: string): { title: string; description: string } => {
+  const separator = value.indexOf(":");
+  return separator < 0
+    ? { title: "", description: value }
+    : { title: value.slice(0, separator).trim(), description: value.slice(separator + 1).trim() };
+};
+
+const visuals = [<WaveVisual key="wave" />, <MatrixVisual key="matrix" />, <FractalVisual key="fractal" />];
 
 export const curriculumUnits: Record<string, string[]> = {
   수학: ["대수와 함수", "미적분", "기하와 벡터", "확률과 통계", "이산수학"],
@@ -157,12 +53,137 @@ export const curriculumUnits: Record<string, string[]> = {
   정보과학: ["알고리즘과 문제 해결", "자료구조와 데이터", "인공지능과 기계학습", "컴퓨터 네트워크와 보안"],
 };
 
-export const curriculumPartners: Record<string, string[]> = {
-  수학: ["물리학", "정보과학", "미술"],
-  물리학: ["음악", "정보과학", "공학"],
-  화학: ["미술", "생명과학", "환경"],
-  생명과학: ["화학", "정보과학", "환경"],
-  지구과학: ["물리학", "정보과학", "환경"],
-  정보과학: ["수학", "생명과학", "사회"],
+const lessonBrowseCategories: Record<number, { subject: string; unit: string }[]> = {
+  1: [
+    { subject: "수학", unit: "이산수학" },
+    { subject: "생명과학", unit: "세포와 에너지" },
+  ],
+  2: [
+    { subject: "물리학", unit: "역학과 에너지" },
+    { subject: "생명과학", unit: "세포와 에너지" },
+    { subject: "수학", unit: "대수와 함수" },
+  ],
+  3: [
+    { subject: "화학", unit: "산화·환원과 전기화학" },
+    { subject: "물리학", unit: "현대 물리" },
+    { subject: "생명과학", unit: "세포와 에너지" },
+  ],
+  4: [{ subject: "화학", unit: "화학 평형과 반응 속도" }],
+  5: [
+    { subject: "수학", unit: "미적분" },
+    { subject: "생명과학", unit: "항상성과 생명 조절" },
+  ],
+  6: [
+    { subject: "생명과학", unit: "항상성과 생명 조절" },
+    { subject: "정보과학", unit: "자료구조와 데이터" },
+  ],
+  7: [
+    { subject: "물리학", unit: "역학과 에너지" },
+    { subject: "지구과학", unit: "천체와 우주" },
+    { subject: "수학", unit: "대수와 함수" },
+  ],
+  8: [
+    { subject: "화학", unit: "물질의 구조와 결합" },
+    { subject: "생명과학", unit: "생태와 환경" },
+  ],
+  9: [
+    { subject: "수학", unit: "확률과 통계" },
+    { subject: "생명과학", unit: "항상성과 생명 조절" },
+  ],
+  10: [
+    { subject: "수학", unit: "확률과 통계" },
+    { subject: "정보과학", unit: "자료구조와 데이터" },
+  ],
+  11: [
+    { subject: "수학", unit: "미적분" },
+    { subject: "생명과학", unit: "생태와 환경" },
+  ],
+  12: [
+    { subject: "수학", unit: "기하와 벡터" },
+    { subject: "정보과학", unit: "알고리즘과 문제 해결" },
+  ],
 };
 
+export const curriculumExplorerSubjects = ["수학", "물리학", "화학", "생명과학", "지구과학", "정보과학"];
+
+export const isSTEMSubject = (name: string) =>
+  /^(수학|물리학|화학|생명과학|지구과학|정보과학|정보)(?:$|[（(])/u.test(name);
+
+export const lessons: Lesson[] = (lessonContent as RawLesson[]).map((item, index) => {
+  const subjectNames = (item.metadata["교과 태그"] ?? "")
+    .split(" · ")
+    .map((name) => name.trim())
+    .filter(Boolean);
+  const [time, lessonType = ""] = (item.metadata["총 시간 · 유형"] ?? "").split(" · ");
+  const [difficulty = "", participants = ""] = (item.metadata["난이도 · 권장 인원"] ?? "").split(" · ");
+  const [preparationTime = ""] = (item.metadata["준비 시간 · 활동 자료"] ?? "").split(" · ");
+
+  return {
+    id: item.id,
+    title: item.title,
+    description: item.description,
+    subjects: subjectNames.map((name) => ({ name, tone: toneFor(name) })),
+    grade: item.metadata["대상"] ?? "",
+    time: time ?? "",
+    lessonType,
+    difficulty,
+    participants,
+    preparationTime,
+    browseCurriculum: lessonBrowseCategories[item.id] ?? [],
+    accent: ["blue", "amber", "purple", "coral", "green", "teal"][index % 6],
+    visual: visuals[index % visuals.length],
+    overview: item.overview,
+    objectives: item.objectives.map((objective): LessonObjective => namedText(objective)),
+    curriculum: item.curriculum,
+    concepts: item.concepts.map((concept): LessonConcept => namedText(concept)),
+    stages: item.stages,
+    resources: item.resources,
+    assessmentIntro: item.assessmentIntro,
+    assessment: item.assessment,
+    designNotes: item.designNotes,
+  };
+});
+
+const themeLessonIds = [1, 3, 4, 7, 9, 12];
+export const themes = themeLessonIds
+  .map((id) => lessons.find((lesson) => lesson.id === id))
+  .filter((lesson): lesson is Lesson => Boolean(lesson))
+  .map((lesson) => ({
+    icon: iconFor(lesson),
+    subjects: lesson.subjects.filter((subject) => isSTEMSubject(subject.name)).map((subject) => subject.name).join(" × "),
+    title: lesson.title,
+    searchTerm: lesson.title,
+    count: 1,
+    tone: lesson.subjects[0]?.tone ?? "indigo",
+  }));
+
+export const recentPlans = lessons.slice(0, 3).map((lesson) => ({
+  lesson,
+  title: lesson.title,
+  pair: lesson.subjects.filter((subject) => isSTEMSubject(subject.name)).map((subject) => subject.name).join(" × "),
+  tone: lesson.subjects[0]?.tone ?? "indigo",
+}));
+
+const iconBySubject: Record<string, string> = {
+  수학: "function",
+  물리학: "atom",
+  화학: "flask",
+  생명과학: "leaf",
+  지구과학: "atom",
+  정보과학: "cpu",
+};
+
+export const curricula = ["수학", "물리학", "화학", "생명과학", "정보과학"]
+  .map((name) => {
+    const lessonsForSubject = lessons.filter((lesson) =>
+      lesson.browseCurriculum?.some((link) => link.subject === name),
+    );
+    const units = curriculumUnits[name];
+    return {
+      name,
+      icon: iconBySubject[name] ?? "star",
+      detail: units.slice(0, 3).join(" · "),
+      count: lessonsForSubject.length,
+      tone: toneFor(name),
+    };
+  });

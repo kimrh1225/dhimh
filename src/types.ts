@@ -9,12 +9,37 @@ export type Lesson = {
   subjects: LessonSubject[];
   grade: string;
   time: string;
-  teacher: string;
-  rating: string;
-  saves: number;
+  teacher?: string;
+  rating?: string;
+  saves?: number;
   accent: string;
   visual: ReactNode;
+  lessonType?: string;
+  difficulty?: string;
+  participants?: string;
+  preparationTime?: string;
+  overview?: string;
+  objectives?: LessonObjective[];
+  curriculum?: LessonCurriculumLink[];
+  browseCurriculum?: { subject: string; unit: string }[];
+  concepts?: LessonConcept[];
+  stages?: LessonPlanStep[];
+  resources?: LessonResource[];
+  assessmentIntro?: string;
+  assessment?: LessonAssessment[];
+  designNotes?: string[];
 };
+
+export type LessonObjective = { title: string; description: string };
+export type LessonCurriculumLink = { subject: string; unit: string; content: string };
+export type LessonConcept = { title: string; description: string };
+export type LessonPlanStep = {
+  stage: string;
+  activity: string;
+  question: string;
+  description: string;
+};
+export type LessonAssessment = { criterion: string; description: string };
 
 export type LibraryEntry = {
   id: string;
@@ -49,6 +74,7 @@ export type LessonResource = {
   title: string;
   description: string;
   url: string;
+  code?: string;
   file?: File;
 };
 

@@ -365,7 +365,7 @@ export default function LessonEditor({
                   className="wide"
                   label="수업 제목 *"
                   field="title"
-                  placeholder="예: 소리의 파동과 음악의 화음"
+                  placeholder="예: 해바라기는 왜 137.5°를 고를까?"
                 />
                 <label className="editor-field">
                   <span>대상 학년</span>

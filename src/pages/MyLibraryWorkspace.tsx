@@ -134,7 +134,7 @@ export default function MyLibraryWorkspace({
                     <div className="library-inline-preview">
                       <b>미리보기</b>
                       <span>{lesson.description}</span>
-                      <span>수업 시간 {lesson.time} · {lesson.teacher}</span>
+                      <span>{"수업 시간 " + lesson.time + (lesson.lessonType ? " · " + lesson.lessonType : "")}</span>
                     </div>
                   )}
                   <div className="library-actions">

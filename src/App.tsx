@@ -19,18 +19,30 @@ function App() {
   const [editingDraft, setEditingDraft] = useState<LessonDraft | undefined>();
   const [saved, setSaved] = useState<number[]>([]);
   const [libraryTab, setLibraryTab] = useState("저장한 수업안");
-  const [libraryEntries, setLibraryEntries] = useState<LibraryEntry[]>([
-    { id: "created-1", lesson: lessons[1], kind: "내가 만든 수업안", edited: "오늘 10:24", status: "공개" },
-    { id: "draft-1", lesson: lessons[2], kind: "임시 저장", edited: "어제 16:40", status: "임시 저장" },
-  ]);
+  const [libraryEntries, setLibraryEntries] = useState<LibraryEntry[]>([]);
   const [toast, setToast] = useState("");
 
   const searchResults = useMemo(() => {
     if (!query.trim()) return lessons;
-    return lessons.filter((lesson) =>
-      `${lesson.title} ${lesson.description} ${lesson.subjects.map((subject) => subject.name).join(" ")}`
-        .includes(query.trim()),
-    );
+    const term = query.trim().toLocaleLowerCase();
+    return lessons.filter((lesson) => {
+      const searchableText = [
+        lesson.title,
+        lesson.description,
+        lesson.overview,
+        lesson.grade,
+        lesson.lessonType,
+        lesson.subjects.map((subject) => subject.name).join(" "),
+        lesson.browseCurriculum?.map((item) => item.subject + " " + item.unit).join(" "),
+        lesson.curriculum?.map((item) => `${item.subject} ${item.unit} ${item.content}`).join(" "),
+        lesson.concepts?.map((item) => `${item.title} ${item.description}`).join(" "),
+        lesson.objectives?.map((item) => `${item.title} ${item.description}`).join(" "),
+        lesson.stages?.map((item) => `${item.activity} ${item.question} ${item.description}`).join(" "),
+        lesson.resources?.map((item) => `${item.title} ${item.description}`).join(" "),
+        lesson.designNotes?.join(" "),
+      ].filter(Boolean).join(" ").toLocaleLowerCase();
+      return searchableText.includes(term);
+    });
   }, [query]);
 
   const notify = (message: string) => {
