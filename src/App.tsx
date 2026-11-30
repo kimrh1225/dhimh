@@ -334,7 +334,13 @@ function App() {
   const [searchOpen, setSearchOpen] = useState(false);
   const [selectedLesson, setSelectedLesson] = useState<Lesson | null>(null);
   const [editorOpen, setEditorOpen] = useState(false);
+  const [editingLesson, setEditingLesson] = useState<Lesson | null>(null);
   const [saved, setSaved] = useState<number[]>([]);
+  const [libraryEntries, setLibraryEntries] = useState([
+    { id: "created-1", lessonId: 2, kind: "내가 만든 수업안", edited: "오늘 10:24", status: "공개" },
+    { id: "draft-1", lessonId: 3, kind: "임시 저장", edited: "어제 16:40", status: "임시 저장" },
+    { id: "imported-1", lessonId: 1, kind: "가져와 수정한 수업안", edited: "11월 20일", status: "비공개" },
+  ]);
   const [toast, setToast] = useState("");
 
   const searchResults = useMemo(() => {
@@ -360,14 +366,8 @@ function App() {
 
   const goHomeSection = (name: string) => {
     setActiveNav(name);
-    if (name === "교육과정별 탐색") return;
-    window.setTimeout(() => {
-      if (name === "홈") window.scrollTo({ top: 0, behavior: "smooth" });
-      else
-        document
-          .getElementById(name === "융합 주제 탐색" ? "themes" : "library")
-          ?.scrollIntoView({ behavior: "smooth" });
-    }, 0);
+    if (name === "교육과정별 탐색" || name === "내 보관함") return;
+    window.setTimeout(() => window.scrollTo({ top: 0, behavior: "smooth" }), 0);
   };
 
   return (
@@ -385,7 +385,7 @@ function App() {
             </span>
           </button>
           <nav aria-label="주요 메뉴">
-            {["홈", "교육과정별 탐색", "융합 주제 탐색", "내 보관함"].map((item) => (
+            {["홈", "교육과정별 탐색", "내 보관함"].map((item) => (
               <button
                 key={item}
                 className={activeNav === item ? "active" : ""}
@@ -400,7 +400,13 @@ function App() {
               <Icon name="bell" size={19} />
               <span />
             </button>
-            <button className="create-button" onClick={() => setEditorOpen(true)}>
+            <button
+              className="create-button"
+              onClick={() => {
+                setEditingLesson(null);
+                setEditorOpen(true);
+              }}
+            >
               <Icon name="plus" size={18} />
               수업안 만들기
             </button>
@@ -416,7 +422,7 @@ function App() {
         </div>
       </header>
 
-      <main>
+      {activeNav === "홈" && <main>
         <section className="hero">
           <div className="hero-orb orb-one" />
           <div className="hero-orb orb-two" />
@@ -438,6 +444,7 @@ function App() {
               탐색부터 수업 준비까지, 더 깊이 있는 배움을 함께 만듭니다.
             </p>
             <form
+              id="home-search"
               className={`global-search ${searchOpen ? "focused" : ""}`}
               onSubmit={(e) => {
                 e.preventDefault();
@@ -514,7 +521,7 @@ function App() {
                 <h2>교육과정에서 바로 시작하세요</h2>
                 <p>담당 교과와 단원을 선택하면 연결할 수 있는 융합 수업안을 찾아드려요.</p>
               </div>
-              <button className="text-link" onClick={() => setActiveNav("교육과정별 탐색")}>
+              <button className="text-link" onClick={() => goHomeSection("교육과정별 탐색")}>
                 교육과정 전체 보기 <Icon name="arrow" size={17} />
               </button>
             </div>
@@ -551,7 +558,16 @@ function App() {
               <h2>지금 주목받는 융합 주제</h2>
               <p>서로 다른 교과가 만나는 흥미로운 지점을 발견해 보세요.</p>
             </div>
-            <button className="text-link">
+            <button
+              className="text-link"
+              onClick={() => {
+                setActiveNav("홈");
+                window.setTimeout(
+                  () => document.getElementById("home-search")?.scrollIntoView({ behavior: "smooth", block: "center" }),
+                  0,
+                );
+              }}
+            >
               모든 융합 주제 <Icon name="arrow" size={17} />
             </button>
           </div>
@@ -595,7 +611,13 @@ function App() {
                 <br />
                 피드백으로 함께 발전시켜 보세요.
               </p>
-              <button className="outline-button" onClick={() => setEditorOpen(true)}>
+              <button
+                className="outline-button"
+                onClick={() => {
+                  setEditingLesson(null);
+                  setEditorOpen(true);
+                }}
+              >
                 <Icon name="plus" size={17} /> 내 수업안 공유하기
               </button>
               <div className="community-stats">
@@ -643,9 +665,9 @@ function App() {
             </div>
           </div>
         </section>
-      </main>
+      </main>}
 
-      <footer>
+      {activeNav === "홈" && <footer>
         <div className="footer-inner">
           <div className="brand muted">
             <span className="brand-mark">
@@ -664,7 +686,7 @@ function App() {
             <button>의견 보내기</button>
           </div>
         </div>
-      </footer>
+      </footer>}
 
       {activeNav === "교육과정별 탐색" && (
         <CurriculumExplorer
@@ -672,7 +694,33 @@ function App() {
           onBack={() => goHomeSection("홈")}
         />
       )}
-      {editorOpen && <LessonEditor onClose={() => setEditorOpen(false)} onNotify={notify} />}
+      {activeNav === "내 보관함" && (
+        <MyLibraryWorkspace
+          savedLessons={lessons.filter((lesson) => saved.includes(lesson.id))}
+          entries={libraryEntries}
+          onOpenLesson={(lesson) => setSelectedLesson(lesson)}
+          onEditLesson={(lesson) => {
+            setEditingLesson(lesson);
+            setEditorOpen(true);
+          }}
+          onRemoveSaved={(id) => {
+            setSaved((current) => current.filter((item) => item !== id));
+            notify("보관함에서 삭제했어요.");
+          }}
+          onRemoveEntry={(id) => {
+            setLibraryEntries((current) => current.filter((entry) => entry.id !== id));
+            notify("수업안을 보관함에서 삭제했어요.");
+          }}
+          onBack={() => goHomeSection("홈")}
+        />
+      )}
+      {editorOpen && (
+        <LessonEditor
+          initialLesson={editingLesson ?? undefined}
+          onClose={() => setEditorOpen(false)}
+          onNotify={notify}
+        />
+      )}
       {selectedLesson && (
         <LessonDetail
           lesson={selectedLesson}
@@ -694,6 +742,172 @@ function App() {
   );
 }
 
+type LibraryEntry = {
+  id: string;
+  lessonId: number;
+  kind: string;
+  edited: string;
+  status: string;
+};
+
+function MyLibraryWorkspace({
+  savedLessons,
+  entries,
+  onOpenLesson,
+  onEditLesson,
+  onRemoveSaved,
+  onRemoveEntry,
+  onBack,
+}: {
+  savedLessons: Lesson[];
+  entries: LibraryEntry[];
+  onOpenLesson: (lesson: Lesson) => void;
+  onEditLesson: (lesson: Lesson) => void;
+  onRemoveSaved: (id: number) => void;
+  onRemoveEntry: (id: string) => void;
+  onBack: () => void;
+}) {
+  const tabs = ["저장한 수업안", "내가 만든 수업안", "임시 저장", "가져와 수정한 수업안"];
+  const [activeTab, setActiveTab] = useState(tabs[0]);
+  const [query, setQuery] = useState("");
+  const [previewId, setPreviewId] = useState<string | null>(null);
+  const currentItems =
+    activeTab === tabs[0]
+      ? savedLessons.map((lesson) => ({
+          id: `saved-${lesson.id}`,
+          lesson,
+          edited: "최근 저장",
+          status: "공개 수업안",
+          saved: true,
+        }))
+      : entries
+          .filter((entry) => entry.kind === activeTab)
+          .map((entry) => ({
+            id: entry.id,
+            lesson: lessons.find((lesson) => lesson.id === entry.lessonId) ?? lessons[0],
+            edited: entry.edited,
+            status: entry.status,
+            saved: false,
+          }));
+  const filteredItems = currentItems.filter(({ lesson }) =>
+    `${lesson.title} ${lesson.subjects.map((subject) => subject.name).join(" ")} ${lesson.grade}`
+      .toLowerCase()
+      .includes(query.trim().toLowerCase()),
+  );
+
+  return (
+    <div className="library-page">
+      <div className="library-heading">
+        <div className="library-heading-inner">
+          <div className="library-breadcrumb">
+            <button className="breadcrumb-home" onClick={onBack}>홈</button>
+            <span>/</span>
+            <b>내 보관함</b>
+          </div>
+          <div className="library-title-row">
+            <div>
+              <span className="kicker purple">TEACHER WORKSPACE</span>
+              <h1>내 보관함</h1>
+              <p>저장하고 만든 수업안을 한곳에서 정리하고 이어서 작업하세요.</p>
+            </div>
+            <div className="library-total">
+              <Icon name="bookmark" size={17} />
+              <span><b>{savedLessons.length + entries.length}</b>개의 수업안</span>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div className="library-content">
+        <div className="library-toolbar">
+          <div className="library-tabs" role="tablist" aria-label="보관함 유형">
+            {tabs.map((tab) => (
+              <button
+                key={tab}
+                role="tab"
+                aria-selected={activeTab === tab}
+                className={activeTab === tab ? "active" : ""}
+                onClick={() => {
+                  setActiveTab(tab);
+                  setQuery("");
+                  setPreviewId(null);
+                }}
+              >
+                {tab}
+                <span>
+                  {tab === tabs[0]
+                    ? savedLessons.length
+                    : entries.filter((entry) => entry.kind === tab).length}
+                </span>
+              </button>
+            ))}
+          </div>
+          <label className="library-search">
+            <Icon name="search" size={17} />
+            <input
+              value={query}
+              onChange={(event) => setQuery(event.target.value)}
+              placeholder="수업안 검색"
+              aria-label="보관함에서 수업안 검색"
+            />
+          </label>
+        </div>
+        {filteredItems.length ? (
+          <div className="library-list">
+            {filteredItems.map(({ id, lesson, edited, status, saved: isSaved }) => (
+              <article className="library-card" key={id}>
+                <div className={`library-art visual-${lesson.accent}`}>{lesson.visual}</div>
+                <div className="library-card-main">
+                  <div className="library-card-topline">
+                    <div className="badge-row">
+                      {lesson.subjects.map((subject) => <Badge key={subject.name} subject={subject} />)}
+                    </div>
+                    <span className={`publication-status ${status === "공개" || status === "공개 수업안" ? "published" : "draft"}`}>
+                      <i />{status}
+                    </span>
+                  </div>
+                  <h2>{lesson.title}</h2>
+                  <p>{lesson.description}</p>
+                  <div className="library-meta">
+                    <span>{lesson.grade}</span><i />
+                    <span>수정 {edited}</span>
+                  </div>
+                  {previewId === id && (
+                    <div className="library-inline-preview">
+                      <b>미리보기</b>
+                      <span>{lesson.description}</span>
+                      <span>수업 시간 {lesson.time} · {lesson.teacher}</span>
+                    </div>
+                  )}
+                  <div className="library-actions">
+                    <button className="library-open" onClick={() => onOpenLesson(lesson)}>열기</button>
+                    <button onClick={() => onEditLesson(lesson)}>편집</button>
+                    <button onClick={() => setPreviewId(previewId === id ? null : id)}>
+                      {previewId === id ? "미리보기 닫기" : "미리보기"}
+                    </button>
+                    <button
+                      className="library-remove"
+                      onClick={() => isSaved ? onRemoveSaved(lesson.id) : onRemoveEntry(id)}
+                    >삭제</button>
+                  </div>
+                </div>
+              </article>
+            ))}
+          </div>
+        ) : (
+          <div className="library-empty">
+            <span><Icon name="bookmark" size={24} /></span>
+            <h2>{query ? "검색 결과가 없어요" : "아직 수업안이 없어요"}</h2>
+            <p>{query ? "다른 검색어를 입력해 보세요." : "수업안을 저장하거나 새로 만들어 보관함을 채워보세요."}</p>
+            {activeTab === tabs[0] && !query && (
+              <button onClick={onBack}>수업안 둘러보기</button>
+            )}
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}
+
 const editorSteps = [
   { title: "기본 정보", short: "수업의 기본 내용을 입력해요" },
   { title: "융합 개념 및 학습 목표", short: "교과 간 연결을 설계해요" },
@@ -703,20 +917,22 @@ const editorSteps = [
 ];
 
 function LessonEditor({
+  initialLesson,
   onClose,
   onNotify,
 }: {
+  initialLesson?: Lesson;
   onClose: () => void;
   onNotify: (message: string) => void;
 }) {
   const [step, setStep] = useState(0);
   const [preview, setPreview] = useState(false);
   const [error, setError] = useState("");
-  const [form, setForm] = useState({
-    title: "",
-    grade: "영재학교 1학년",
-    primary: "물리학",
-    secondary: "음악",
+  const [form, setForm] = useState(() => ({
+    title: initialLesson?.title ?? "",
+    grade: initialLesson?.grade ?? "영재학교 1학년",
+    primary: initialLesson?.subjects[0]?.name ?? "물리학",
+    secondary: initialLesson?.subjects[1]?.name ?? "음악",
     unit: "파동 — 소리의 성질",
     duration: "50분",
     type: "탐구·실험 중심",
@@ -736,8 +952,9 @@ function LessonEditor({
     criteria: "",
     notes: "",
     visibility: "전체 공개",
-    tags: "물리학, 음악, 파동",
-  });
+    tags:
+      initialLesson?.subjects.map((subject) => subject.name).join(", ") ?? "물리학, 음악, 파동",
+  }));
   const [stages, setStages] = useState([
     { name: "도입", time: "5분", teacher: "", student: "", materials: "", note: "" },
     { name: "개념 탐구", time: "10분", teacher: "", student: "", materials: "", note: "" },
@@ -1120,43 +1337,23 @@ function LessonEditor({
   );
 }
 
-const curriculumUnits = [
-  {
-    name: "파동",
-    count: 13,
-    topics: [
-      { name: "파동의 기본 성질", count: 4 },
-      { name: "소리의 성질", count: 6 },
-      { name: "빛의 간섭과 회절", count: 3 },
-    ],
-  },
-  {
-    name: "역학과 에너지",
-    count: 18,
-    topics: [
-      { name: "운동과 힘", count: 7 },
-      { name: "역학적 에너지", count: 5 },
-      { name: "운동량과 충돌", count: 6 },
-    ],
-  },
-  {
-    name: "전자기",
-    count: 11,
-    topics: [
-      { name: "전기장과 전위", count: 4 },
-      { name: "전자기 유도", count: 5 },
-      { name: "전자기파", count: 2 },
-    ],
-  },
-  {
-    name: "현대 물리",
-    count: 9,
-    topics: [
-      { name: "빛과 물질의 이중성", count: 4 },
-      { name: "원자와 스펙트럼", count: 5 },
-    ],
-  },
-];
+const curriculumUnits: Record<string, string[]> = {
+  수학: ["대수와 함수", "미적분", "기하와 벡터", "확률과 통계", "이산수학"],
+  물리학: ["역학과 에너지", "전기와 자기", "파동과 빛", "현대 물리"],
+  화학: ["물질의 구조와 결합", "화학 반응과 양적 관계", "화학 평형과 반응 속도", "산화·환원과 전기화학"],
+  생명과학: ["세포와 에너지", "유전과 진화", "항상성과 생명 조절", "생태와 환경"],
+  지구과학: ["지구의 구조와 변화", "대기와 해양", "천체와 우주", "기후 시스템"],
+  정보과학: ["알고리즘과 문제 해결", "자료구조와 데이터", "인공지능과 기계학습", "컴퓨터 네트워크와 보안"],
+};
+
+const curriculumPartners: Record<string, string[]> = {
+  수학: ["물리학", "정보과학", "미술"],
+  물리학: ["음악", "정보과학", "공학"],
+  화학: ["미술", "생명과학", "환경"],
+  생명과학: ["화학", "정보과학", "환경"],
+  지구과학: ["물리학", "정보과학", "환경"],
+  정보과학: ["수학", "생명과학", "사회"],
+};
 
 function CurriculumExplorer({
   onOpenLesson,
@@ -1167,33 +1364,33 @@ function CurriculumExplorer({
 }) {
   const [grade, setGrade] = useState("2학년");
   const [subject, setSubject] = useState("물리학");
-  const [school, setSchool] = useState("공통 예시 교육과정");
-  const [openUnit, setOpenUnit] = useState("파동");
-  const [topic, setTopic] = useState("소리의 성질");
-
+  const [openUnit, setOpenUnit] = useState("역학과 에너지");
+  const subjectUnits = curriculumUnits[subject] ?? curriculumUnits.물리학;
+  const selectedUnit = subjectUnits.includes(openUnit) ? openUnit : subjectUnits[0];
+  const partners = curriculumPartners[subject] ?? curriculumPartners.물리학;
   const resultLessons = [
     {
       lesson: lessons[0],
-      title: "소리의 파동과 음악의 화음",
-      description: "파동의 중첩과 주파수 비를 실험하며 협화음의 원리를 탐구합니다.",
-      pair: "물리학 × 음악",
+      title: `${selectedUnit}으로 탐구하는 자연의 원리`,
+      description: `${subject}의 ${selectedUnit} 개념을 실험으로 확인하고 생활 속 현상과 연결합니다.`,
+      pair: `${subject} × ${partners[0]}`,
       activity: "모둠 실험",
       tone: "indigo",
     },
     {
-      lesson: lessons[0],
-      title: "악기의 구조와 공명 현상",
-      description: "현악기와 관악기의 구조를 비교하고 공명 조건을 직접 측정합니다.",
-      pair: "물리학 × 음악 · 공학",
-      activity: "제작 프로젝트",
+      lesson: lessons[1],
+      title: `${selectedUnit} 데이터 분석 프로젝트`,
+      description: `${selectedUnit} 관련 데이터를 수집하고 시각화해 근거를 바탕으로 설명합니다.`,
+      pair: `${subject} × ${partners[1]}`,
+      activity: "데이터 탐구",
       tone: "coral",
     },
     {
-      lesson: lessons[1],
-      title: "디지털 음악과 푸리에 분석",
-      description: "복잡한 소리를 주파수 성분으로 분해하며 데이터 분석 원리를 익힙니다.",
-      pair: "물리학 × 정보과학",
-      activity: "데이터 탐구",
+      lesson: lessons[2],
+      title: `${selectedUnit} 융합 설계 수업`,
+      description: `${subject}의 원리를 적용해 문제 해결을 위한 모둠별 산출물을 설계합니다.`,
+      pair: `${subject} × ${partners[2]}`,
+      activity: "제작 프로젝트",
       tone: "purple",
     },
   ];
@@ -1224,7 +1421,7 @@ function CurriculumExplorer({
               onClick={() => {
                 setGrade("2학년");
                 setSubject("물리학");
-                setSchool("공통 예시 교육과정");
+                setOpenUnit("역학과 에너지");
               }}
             >
               초기화
@@ -1257,7 +1454,10 @@ function CurriculumExplorer({
               ].map(([name, icon]) => (
                 <button
                   className={subject === name ? "active" : ""}
-                  onClick={() => setSubject(name)}
+                  onClick={() => {
+                    setSubject(name);
+                    setOpenUnit((curriculumUnits[name] ?? curriculumUnits.물리학)[0]);
+                  }}
                   key={name}
                 >
                   <Icon name={icon} size={17} />
@@ -1267,20 +1467,12 @@ function CurriculumExplorer({
               ))}
             </div>
           </div>
-          <div className="filter-group">
-            <label>교육과정 기준</label>
-            <select value={school} onChange={(event) => setSchool(event.target.value)}>
-              <option>공통 예시 교육과정</option>
-              <option>우리 학교 교육과정</option>
-              <option>직접 설정</option>
-            </select>
-            <small>실제 학교 교육과정을 추후 연결할 수 있어요.</small>
-          </div>
           <div className="sample-notice">
             <span>i</span>
             <p>
-              현재 표시된 단원은 화면 구성을 위한 <b>예시 데이터</b>입니다. 공식 교육과정 자료가
-              아니에요.
+              예시 대단원은 <a href="https://ksa.hs.kr/Home/Sub/215" target="_blank" rel="noreferrer">KSA 교과 편제</a>와{" "}
+              <a href="https://ncic.re.kr/?act=download&bfiNo=1&bwrId=1003" target="_blank" rel="noreferrer">NCIC 고등학교 교육과정</a>을 참고해 구성했어요.
+              학교별 과목 및 학년 편성은 다를 수 있습니다.
             </p>
           </div>
         </aside>
@@ -1291,104 +1483,56 @@ function CurriculumExplorer({
               <span>{grade}</span>
               <b>{subject}</b>
             </div>
-            <em>총 51개 수업안</em>
+            <em>총 {subjectUnits.length * 3}개 수업안</em>
           </div>
           <div className="curriculum-path">
             <span>{grade}</span>
             <Icon name="chevron" size={13} />
             <span>{subject}</span>
             <Icon name="chevron" size={13} />
-            <b>{openUnit}</b>
+            <b>{selectedUnit}</b>
           </div>
           <div className="unit-tree">
-            {curriculumUnits.map((unit) => (
-              <div className={`unit-group ${openUnit === unit.name ? "open" : ""}`} key={unit.name}>
+            {subjectUnits.map((unit) => (
+              <div className={`unit-group ${selectedUnit === unit ? "open" : ""}`} key={unit}>
                 <button
                   className="unit-button"
-                  onClick={() => setOpenUnit(openUnit === unit.name ? "" : unit.name)}
+                  aria-pressed={selectedUnit === unit}
+                  onClick={() => setOpenUnit(unit)}
                 >
                   <span className="unit-chevron">
                     <Icon name="chevron" size={15} />
                   </span>
                   <span>
-                    <b>{unit.name}</b>
+                    <b>{unit}</b>
                     <small>대단원</small>
                   </span>
-                  <em>{unit.count}개</em>
+                  <em>수업안 3개</em>
                 </button>
-                {openUnit === unit.name && (
-                  <div className="topic-list">
-                    {unit.topics.map((item) => (
-                      <button
-                        className={topic === item.name ? "active" : ""}
-                        onClick={() => setTopic(item.name)}
-                        key={item.name}
-                      >
-                        <span />
-                        <b>{item.name}</b>
-                        <em>융합 수업안 {item.count}개</em>
-                        <Icon name="chevron" size={14} />
-                      </button>
+                {selectedUnit === unit && (
+                  <div className="unit-curriculum-results">
+                    {resultLessons.map((item, index) => (
+                      <article className="curriculum-plan-card" key={`${unit}-${item.title}`}>
+                        <div className="plan-card-title">
+                          <Badge subject={{ name: item.pair, tone: item.tone }} />
+                          <span>{index === 0 ? "추천" : index === 1 ? "탐구" : "프로젝트"}</span>
+                        </div>
+                        <h3>{item.title}</h3>
+                        <p>{item.description}</p>
+                        <div className="plan-card-bottom">
+                          <span><Icon name="clock" size={13} /> {index === 1 ? "2차시" : "3차시"}</span>
+                          <span><Icon name="users" size={13} /> {item.activity}</span>
+                          <button onClick={() => onOpenLesson(item.lesson)}>
+                            수업안 보기 <Icon name="chevron" size={14} />
+                          </button>
+                        </div>
+                      </article>
                     ))}
                   </div>
                 )}
               </div>
             ))}
           </div>
-        </section>
-
-        <section className="result-panel">
-          <div className="result-heading">
-            <span>선택한 소단원</span>
-            <h2>{topic}</h2>
-            <p>
-              <b>{subject}</b> 개념과 다른 교과를 연결한 수업안{" "}
-              <strong>{topic === "소리의 성질" ? 6 : 4}개</strong>를 찾았어요.
-            </p>
-          </div>
-          <div className="result-toolbar">
-            <div className="mini-search">
-              <Icon name="search" size={16} />
-              <input placeholder="결과 내 검색" />
-            </div>
-            <select aria-label="수업안 정렬">
-              <option>추천순</option>
-              <option>최신순</option>
-              <option>저장 많은 순</option>
-            </select>
-          </div>
-          <div className="curriculum-results">
-            {resultLessons.map((item, index) => (
-              <article key={item.title}>
-                <div className={`result-illustration tone-${item.tone}`}>
-                  <Icon name={index === 0 ? "atom" : index === 1 ? "flask" : "cpu"} size={24} />
-                </div>
-                <div className="result-card-copy">
-                  <div>
-                    <Badge subject={{ name: item.pair, tone: item.tone }} />
-                    {index === 0 && <span className="best-match">가장 적합</span>}
-                  </div>
-                  <h3>{item.title}</h3>
-                  <p>{item.description}</p>
-                  <div className="result-meta">
-                    <span>
-                      <Icon name="clock" size={13} /> {index === 1 ? "2차시" : "3차시"}
-                    </span>
-                    <span>
-                      <Icon name="users" size={13} /> {item.activity}
-                    </span>
-                    <span>
-                      <Icon name="star" size={13} className="star" /> {index === 2 ? "4.7" : "4.9"}
-                    </span>
-                  </div>
-                </div>
-                <button className="view-result" onClick={() => onOpenLesson(item.lesson)}>
-                  수업안 보기 <Icon name="chevron" size={14} />
-                </button>
-              </article>
-            ))}
-          </div>
-          <button className="more-results">수업안 3개 더 보기</button>
         </section>
       </div>
     </div>
