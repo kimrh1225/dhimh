@@ -274,7 +274,9 @@
     padding: 21px 17px;
   }
   .editor-fields,
-  .stage-fields {
+  .stage-fields,
+  .subject-entry-fields,
+  .resource-entry-fields {
     grid-template-columns: 1fr;
   }
   .editor-field.wide,

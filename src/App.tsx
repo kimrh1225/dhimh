@@ -16,6 +16,7 @@ function App() {
   const [selectedLesson, setSelectedLesson] = useState<Lesson | null>(null);
   const [editorOpen, setEditorOpen] = useState(false);
   const [editingLesson, setEditingLesson] = useState<Lesson | null>(null);
+  const [editingDraft, setEditingDraft] = useState<LessonDraft | undefined>();
   const [saved, setSaved] = useState<number[]>([]);
   const [libraryTab, setLibraryTab] = useState("저장한 수업안");
   const [libraryEntries, setLibraryEntries] = useState<LibraryEntry[]>([
@@ -49,17 +50,19 @@ function App() {
   const saveDraft = (draft: LessonDraft, existingId?: string) => {
     const id = existingId ?? `draft-${Date.now()}`;
     const timestamp = Date.now();
+    const form = draft.form;
+    const subjects = form.subjects.filter((subject) => subject.name.trim());
     const lesson: Lesson = {
       id: timestamp,
-      title: draft.title.trim() || "제목 없는 임시 저장",
+      title: form.title.trim() || "제목 없는 임시 저장",
       description:
-        draft.intro.trim() || `${draft.primary} × ${draft.secondary} · ${draft.unit} 수업안 작성 중`,
-      subjects: [
-        { name: draft.primary || "기준 교과", tone: "indigo" },
-        { name: draft.secondary || "융합 교과", tone: "coral" },
-      ],
-      grade: draft.grade,
-      time: draft.duration,
+        form.intro.trim() || `${subjects.map((subject) => subject.name).join(" × ") || "융합 교과"} 수업안 작성 중`,
+      subjects: subjects.map((subject, index) => ({
+        name: subject.name,
+        tone: ["indigo", "coral", "teal", "amber", "purple"][index % 5],
+      })),
+      grade: form.grade,
+      time: form.duration,
       teacher: "서지윤 선생님",
       rating: "—",
       saves: 0,
@@ -67,7 +70,7 @@ function App() {
       visual: <WaveVisual />,
     };
     setLibraryEntries((current) => {
-      const entry = { id, lesson, kind: "임시 저장", edited: "방금", status: "임시 저장" };
+      const entry = { id, lesson, kind: "임시 저장", edited: "방금", status: "임시 저장", draft };
       return existingId
         ? current.map((item) => (item.id === existingId ? entry : item))
         : [...current, entry];
@@ -110,6 +113,7 @@ function App() {
               className="create-button"
               onClick={() => {
                 setEditingLesson(null);
+                setEditingDraft(undefined);
                 setEditorOpen(true);
               }}
             >
@@ -135,6 +139,7 @@ function App() {
           onOpenCurriculum={() => goHomeSection("교육과정별 탐색")}
           onOpenEditor={() => {
             setEditingLesson(null);
+            setEditingDraft(undefined);
             setEditorOpen(true);
           }}
         />
@@ -152,8 +157,9 @@ function App() {
           savedLessons={lessons.filter((lesson) => saved.includes(lesson.id))}
           entries={libraryEntries}
           onOpenLesson={setSelectedLesson}
-          onEditLesson={(lesson) => {
+          onEditLesson={(lesson, draft) => {
             setEditingLesson(lesson);
+            setEditingDraft(draft);
             setEditorOpen(true);
           }}
           onRemoveSaved={(id) => {
@@ -170,6 +176,7 @@ function App() {
       {editorOpen && (
         <LessonEditor
           initialLesson={editingLesson ?? undefined}
+          initialDraft={editingDraft}
           onSaveDraft={saveDraft}
           onClose={() => setEditorOpen(false)}
           onNotify={notify}

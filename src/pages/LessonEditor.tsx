@@ -1,15 +1,27 @@
 import { useState } from "react";
 import { Icon } from "../components/Icon";
 import { Badge, WaveVisual } from "../components/LessonVisuals";
-import type { Lesson, LessonDraft, LessonEditorForm } from "../types";
+import type {
+  Lesson,
+  LessonDraft,
+  LessonEditorForm,
+  LessonResource,
+  LessonResourceKind,
+  LessonStage,
+} from "../types";
 
 const editorSteps = [
   { title: "기본 정보", short: "수업의 기본 내용을 입력해요" },
   { title: "융합 개념 및 학습 목표", short: "교과 간 연결을 설계해요" },
   { title: "교수학습과정안", short: "50분 수업 흐름을 구성해요" },
-  { title: "학생 활동 및 수업 자료", short: "탐구 활동과 자료를 준비해요" },
+  { title: "학생 활동 및 자료", short: "활동 자료와 출처를 정리해요" },
+  { title: "차별화·안전·윤리", short: "다양한 학습자와 운영 유의점을 살펴요" },
   { title: "평가 및 공유 설정", short: "평가 기준과 공개 범위를 정해요" },
 ];
+
+type EditorStringField = {
+  [Key in keyof LessonEditorForm]: LessonEditorForm[Key] extends string ? Key : never;
+}[keyof LessonEditorForm];
 
 function EditorField({
   form,
@@ -19,17 +31,19 @@ function EditorField({
   placeholder,
   multiline = false,
   hint,
+  className = "",
 }: {
   form: LessonEditorForm;
-  update: (field: keyof LessonEditorForm, value: string) => void;
+  update: (field: EditorStringField, value: string) => void;
   label: string;
-  field: keyof LessonEditorForm;
+  field: EditorStringField;
   placeholder?: string;
   multiline?: boolean;
   hint?: string;
+  className?: string;
 }) {
   return (
-    <label className={`editor-field ${multiline ? "wide" : ""}`}>
+    <label className={`editor-field ${multiline ? "wide" : ""} ${className}`}>
       <span>{label}</span>
       {multiline ? (
         <textarea
@@ -51,11 +65,13 @@ function EditorField({
 
 export default function LessonEditor({
   initialLesson,
+  initialDraft,
   onSaveDraft,
   onClose,
   onNotify,
 }: {
   initialLesson?: Lesson;
+  initialDraft?: LessonDraft;
   onSaveDraft: (draft: LessonDraft, existingId?: string) => string;
   onClose: () => void;
   onNotify: (message: string) => void;
@@ -64,17 +80,26 @@ export default function LessonEditor({
   const [preview, setPreview] = useState(false);
   const [error, setError] = useState("");
   const [savedDraftId, setSavedDraftId] = useState<string | undefined>();
-  const [form, setForm] = useState<LessonEditorForm>(() => ({
+  const [form, setForm] = useState<LessonEditorForm>(() => {
+    const sourceGrade = initialDraft?.form.grade ?? initialLesson?.grade ?? "1학년";
+    const grade = sourceGrade.includes("3") ? "3학년" : sourceGrade.includes("2") ? "2학년" : "1학년";
+    return initialDraft?.form ? { ...initialDraft.form, grade } : ({
     title: initialLesson?.title ?? "",
-    grade: initialLesson?.grade ?? "영재학교 1학년",
-    primary: initialLesson?.subjects[0]?.name ?? "물리학",
-    secondary: initialLesson?.subjects[1]?.name ?? "음악",
-    unit: "파동 — 소리의 성질",
+    grade,
+    subjects: initialLesson?.subjects.length
+      ? initialLesson.subjects.map((subject, index) => ({
+          id: `subject-${index}`,
+          name: subject.name,
+          unit: "",
+          concept: "",
+        }))
+      : [
+          { id: "subject-1", name: "", unit: "", concept: "" },
+          { id: "subject-2", name: "", unit: "", concept: "" },
+        ],
     duration: "50분",
     type: "탐구·실험 중심",
     intro: "",
-    primaryConcept: "주파수, 파장, 공명, 배음",
-    secondaryConcept: "음정, 화음, 협화와 불협화",
     connection: "",
     objectives: "",
     prerequisite: "",
@@ -84,22 +109,47 @@ export default function LessonEditor({
     question: "",
     output: "",
     extension: "",
+    supportStrategies: "",
+    safetyNotes: "",
+    ethicsNotes: "",
+    resources: [],
     assessment: "",
     criteria: "",
     notes: "",
-    visibility: "전체 공개",
-    tags:
-      initialLesson?.subjects.map((subject) => subject.name).join(", ") ?? "물리학, 음악, 파동",
-  }));
-  const [stages, setStages] = useState([
+    tags: initialLesson?.subjects.map((subject) => subject.name).join(", ") ?? "",
+    });
+  });
+  const [stages, setStages] = useState<LessonStage[]>(() => initialDraft?.stages ?? [
     { name: "도입", time: "5분", teacher: "", student: "", materials: "", note: "" },
     { name: "개념 탐구", time: "10분", teacher: "", student: "", materials: "", note: "" },
     { name: "학생 주도 탐구", time: "25분", teacher: "", student: "", materials: "", note: "" },
     { name: "정리 및 성찰", time: "10분", teacher: "", student: "", materials: "", note: "" },
   ]);
 
-  const update = (key: keyof LessonEditorForm, value: string) =>
+  const update = (key: EditorStringField, value: string) =>
     setForm((current) => ({ ...current, [key]: value }));
+  const updateSubject = (id: string, key: "name" | "unit" | "concept", value: string) =>
+    setForm((current) => ({
+      ...current,
+      subjects: current.subjects.map((subject) =>
+        subject.id === id ? { ...subject, [key]: value } : subject,
+      ),
+    }));
+  const updateResource = (id: string, key: "title" | "description" | "url", value: string) =>
+    setForm((current) => ({
+      ...current,
+      resources: current.resources.map((resource) =>
+        resource.id === id ? { ...resource, [key]: value } : resource,
+      ),
+    }));
+  const addResource = () =>
+    setForm((current) => ({
+      ...current,
+      resources: [
+        ...current.resources,
+        { id: `resource-${Date.now()}`, kind: "활동지", title: "", description: "", url: "" },
+      ],
+    }));
   const next = () => {
     if (step === 0 && !form.title.trim()) {
       setError("수업 제목은 꼭 입력해 주세요.");
@@ -137,7 +187,7 @@ export default function LessonEditor({
           <span>마지막 저장 방금 전</span>
           <button
             className="editor-ghost"
-            onClick={() => setSavedDraftId(onSaveDraft(form, savedDraftId))}
+            onClick={() => setSavedDraftId(onSaveDraft({ form, stages }, savedDraftId))}
           >
             임시 저장
           </button>
@@ -180,16 +230,74 @@ export default function LessonEditor({
             {step === 0 && (
               <div className="editor-fields">
                 <EditorField form={form} update={update}
+                  className="wide"
                   label="수업 제목 *"
                   field="title"
                   placeholder="예: 소리의 파동과 음악의 화음"
                 />
-                <EditorField form={form} update={update} label="대상 학년" field="grade" />
-                <EditorField form={form} update={update} label="기준 교과" field="primary" />
-                <EditorField form={form} update={update} label="융합 교과" field="secondary" />
-                <EditorField form={form} update={update} label="교육과정 단원" field="unit" />
+                <label className="editor-field">
+                  <span>대상 학년</span>
+                  <select value={form.grade} onChange={(event) => update("grade", event.target.value)}>
+                    {["1학년", "2학년", "3학년"].map((grade) => <option key={grade}>{grade}</option>)}
+                  </select>
+                </label>
                 <EditorField form={form} update={update} label="예상 수업 시간" field="duration" />
-                <EditorField form={form} update={update} label="수업 유형" field="type" />
+                <div className="subject-entry-list wide">
+                  <div className="repeatable-heading">
+                    <div>
+                      <b>융합 교과와 교육과정</b>
+                      <small>교과별 단원과 핵심 개념을 각각 입력해 주세요.</small>
+                    </div>
+                    <button
+                      type="button"
+                      className="repeatable-add"
+                      onClick={() => setForm((current) => ({
+                        ...current,
+                        subjects: [...current.subjects, {
+                          id: `subject-${Date.now()}`,
+                          name: "",
+                          unit: "",
+                          concept: "",
+                        }],
+                      }))}
+                    >
+                      <Icon name="plus" size={15} /> 교과 추가
+                    </button>
+                  </div>
+                  {form.subjects.map((subject, index) => (
+                    <article className="subject-entry" key={subject.id}>
+                      <div className="subject-entry-title">
+                        <b>교과 {index + 1}</b>
+                        {form.subjects.length > 1 && (
+                          <button
+                            type="button"
+                            aria-label={`교과 ${index + 1} 삭제`}
+                            onClick={() => setForm((current) => ({
+                              ...current,
+                              subjects: current.subjects.filter((item) => item.id !== subject.id),
+                            }))}
+                          >삭제</button>
+                        )}
+                      </div>
+                      <div className="subject-entry-fields">
+                        <label className="editor-field">
+                          <span>교과명</span>
+                          <input value={subject.name} onChange={(event) => updateSubject(subject.id, "name", event.target.value)} placeholder="예: 물리학" />
+                        </label>
+                        <label className="editor-field">
+                          <span>교육과정 단원</span>
+                          <input value={subject.unit} onChange={(event) => updateSubject(subject.id, "unit", event.target.value)} placeholder="예: 역학과 에너지" />
+                        </label>
+                        <label className="editor-field wide">
+                          <span>핵심 개념·이 수업에서의 기여</span>
+                          <textarea value={subject.concept} onChange={(event) => updateSubject(subject.id, "concept", event.target.value)} placeholder="이 교과의 개념과 방법이 수업에 어떻게 기여하는지 적어 주세요." />
+                        </label>
+                      </div>
+                    </article>
+                  ))}
+                </div>
+                <EditorField form={form} update={update} className="wide"
+                  label="수업 유형" field="type" />
                 <EditorField form={form} update={update}
                   label="수업 소개"
                   field="intro"
@@ -201,13 +309,11 @@ export default function LessonEditor({
             )}
             {step === 1 && (
               <div className="editor-fields">
-                <EditorField form={form} update={update} label="기준 교과 핵심 개념" field="primaryConcept" />
-                <EditorField form={form} update={update} label="융합 교과 핵심 개념" field="secondaryConcept" />
                 <EditorField form={form} update={update}
                   label="교과 간 연결 설명"
                   field="connection"
                   multiline
-                  placeholder="두 교과의 개념이 수업 안에서 어떻게 연결되는지 설명해 주세요."
+                  placeholder="각 교과의 개념과 방법이 수업 안에서 어떻게 연결되어 하나의 탐구로 이어지는지 설명해 주세요."
                 />
                 <EditorField form={form} update={update}
                   label="학습 목표"
@@ -322,19 +428,113 @@ export default function LessonEditor({
                   multiline
                   placeholder="서로 다른 악기의 배음 구조를 분석하고, 음색 차이를 설명하는 모델을 설계해보세요."
                 />
-                <button
-                  className="resource-upload"
-                  onClick={() => onNotify("프로토타입에서는 파일 첨부 화면만 제공해요.")}
-                >
-                  <Icon name="plus" size={17} />
-                  <span>
-                    <b>수업 자료 첨부</b>
-                    <small>교사용 자료, 활동지, 시뮬레이션 링크를 추가하세요.</small>
-                  </span>
-                </button>
+                <section className="resource-list-editor wide">
+                  <div className="repeatable-heading">
+                    <div>
+                      <b>활동 자료와 참고 출처</b>
+                      <small>자료 종류별로 제목, 설명, 링크를 추가할 수 있어요.</small>
+                    </div>
+                    <button type="button" className="repeatable-add" onClick={addResource}>
+                      <Icon name="plus" size={15} /> 자료 추가
+                    </button>
+                  </div>
+                  {form.resources.map((resource, index) => (
+                    <article className="resource-entry" key={resource.id}>
+                      <div className="resource-entry-heading">
+                        <b>자료 {index + 1}</b>
+                        <button
+                          type="button"
+                          aria-label={`자료 ${index + 1} 삭제`}
+                          onClick={() => setForm((current) => ({
+                            ...current,
+                            resources: current.resources.filter((item) => item.id !== resource.id),
+                          }))}
+                        >삭제</button>
+                      </div>
+                      <div className="resource-entry-fields">
+                        <label className="editor-field">
+                          <span>자료 유형</span>
+                          <select
+                            value={resource.kind}
+                            onChange={(event) => setForm((current) => ({
+                              ...current,
+                              resources: current.resources.map((item) => item.id === resource.id
+                                ? { ...item, kind: event.target.value as LessonResourceKind }
+                                : item),
+                            }))}
+                          >
+                            {["활동지", "데이터셋", "코드", "시뮬레이션", "참고문헌", "기타"].map((kind) => (
+                              <option key={kind} value={kind}>{kind}</option>
+                            ))}
+                          </select>
+                        </label>
+                        <label className="editor-field">
+                          <span>자료 제목</span>
+                          <input value={resource.title} onChange={(event) => updateResource(resource.id, "title", event.target.value)} placeholder="예: 학생용 탐구 활동지" />
+                        </label>
+                        <label className="editor-field wide">
+                          <span>설명·출처·링크</span>
+                          <textarea value={resource.description} onChange={(event) => updateResource(resource.id, "description", event.target.value)} placeholder="자료의 활용 방법과 출처를 적어 주세요." />
+                        </label>
+                        <label className="editor-field wide">
+                          <span>웹 주소</span>
+                          <input type="url" value={resource.url} onChange={(event) => updateResource(resource.id, "url", event.target.value)} placeholder="https:// 또는 파일 공유 링크" />
+                        </label>
+                        <label className="editor-field wide resource-file-field">
+                          <span>파일 첨부</span>
+                          <input
+                            type="file"
+                            onChange={(event) => {
+                              const file = event.target.files?.[0];
+                              if (file) {
+                                setForm((current) => ({
+                                  ...current,
+                                  resources: current.resources.map((item) => item.id === resource.id
+                                    ? { ...item, file }
+                                    : item),
+                                }));
+                              }
+                            }}
+                          />
+                          {resource.file && <small>첨부됨: {resource.file.name}</small>}
+                        </label>
+                      </div>
+                    </article>
+                  ))}
+                  {!form.resources.length && <p className="resource-empty">아직 추가한 자료가 없어요. 활동지, 데이터셋, 코드, 시뮬레이션, 참고문헌을 등록해 보세요.</p>}
+                </section>
               </div>
             )}
             {step === 4 && (
+              <div className="editor-fields">
+                <EditorField
+                  form={form}
+                  update={update}
+                  label="차별화·학습 지원 전략"
+                  field="supportStrategies"
+                  multiline
+                  placeholder="예: 개념 정리가 필요한 학생에게는 분석 그래프와 단계별 안내를 제공하고, 빠른 학생은 다른 데이터를 비교하게 합니다."
+                  hint="선수학습 수준, 접근성, 대체 자료, 심화 과제 등 학생별 지원을 적어 주세요."
+                />
+                <EditorField
+                  form={form}
+                  update={update}
+                  label="안전 유의사항"
+                  field="safetyNotes"
+                  multiline
+                  placeholder="실험 도구, 시료, 현장 활동, 디지털 기기 사용 시 필요한 안전 안내를 적어 주세요."
+                />
+                <EditorField
+                  form={form}
+                  update={update}
+                  label="윤리·개인정보 고려"
+                  field="ethicsNotes"
+                  multiline
+                  placeholder="학생 데이터 익명화와 자율 참여, 민감한 주제의 토론 원칙, 자료 인용 기준 등을 적어 주세요."
+                />
+              </div>
+            )}
+            {step === 5 && (
               <div className="editor-fields">
                 <EditorField form={form} update={update}
                   label="평가 방법"
@@ -349,7 +549,6 @@ export default function LessonEditor({
                   placeholder="추론, 탐구, 창의성, 융합적 이해를 중심으로 작성해 주세요."
                 />
                 <EditorField form={form} update={update} label="교사 참고사항" field="notes" multiline />
-                <EditorField form={form} update={update} label="공개 여부" field="visibility" />
                 <EditorField form={form} update={update} label="태그" field="tags" hint="쉼표로 구분해 주세요." />
                 <div className="publish-check">
                   <span>
@@ -400,8 +599,12 @@ export default function LessonEditor({
               <WaveVisual />
             </div>
             <div className="badge-row">
-              <Badge subject={{ name: form.primary || "기준 교과", tone: "indigo" }} />
-              <Badge subject={{ name: form.secondary || "융합 교과", tone: "coral" }} />
+              {form.subjects.filter((subject) => subject.name.trim()).map((subject, index) => (
+                <Badge
+                  key={subject.id}
+                  subject={{ name: subject.name, tone: ["indigo", "coral", "teal", "amber", "purple"][index % 5] }}
+                />
+              ))}
             </div>
             <h2>{form.title || "수업 제목을 입력해 주세요"}</h2>
             <p>{form.intro || "작성한 수업 소개가 이곳에 표시됩니다."}</p>

@@ -2,7 +2,7 @@ import { useState } from "react";
 import { Icon } from "../components/Icon";
 import { Badge } from "../components/LessonVisuals";
 import { lessons } from "../data";
-import type { LibraryEntry, Lesson } from "../types";
+import type { LibraryEntry, Lesson, LessonDraft } from "../types";
 
 export default function MyLibraryWorkspace({
   activeTab,
@@ -20,7 +20,7 @@ export default function MyLibraryWorkspace({
   savedLessons: Lesson[];
   entries: LibraryEntry[];
   onOpenLesson: (lesson: Lesson) => void;
-  onEditLesson: (lesson: Lesson) => void;
+  onEditLesson: (lesson: Lesson, draft?: LessonDraft) => void;
   onRemoveSaved: (id: number) => void;
   onRemoveEntry: (id: string) => void;
   onBack: () => void;
@@ -36,6 +36,7 @@ export default function MyLibraryWorkspace({
           edited: "최근 저장",
           status: "공개 수업안",
           saved: true,
+            draft: undefined,
         }))
       : entries
           .filter((entry) => entry.kind === activeTab)
@@ -45,6 +46,7 @@ export default function MyLibraryWorkspace({
             edited: entry.edited,
             status: entry.status,
             saved: false,
+            draft: entry.draft,
           }));
   const filteredItems = currentItems.filter(({ lesson }) =>
     `${lesson.title} ${lesson.subjects.map((subject) => subject.name).join(" ")} ${lesson.grade}`
@@ -110,7 +112,7 @@ export default function MyLibraryWorkspace({
         </div>
         {filteredItems.length ? (
           <div className="library-list">
-            {filteredItems.map(({ id, lesson, edited, status, saved: isSaved }) => (
+            {filteredItems.map(({ id, lesson, edited, status, saved: isSaved, draft }) => (
               <article className="library-card" key={id}>
                 <div className={`library-art visual-${lesson.accent}`}>{lesson.visual}</div>
                 <div className="library-card-main">
@@ -137,7 +139,7 @@ export default function MyLibraryWorkspace({
                   )}
                   <div className="library-actions">
                     <button className="library-open" onClick={() => onOpenLesson(lesson)}>열기</button>
-                    <button onClick={() => onEditLesson(lesson)}>편집</button>
+                    <button onClick={() => onEditLesson(lesson, draft)}>편집</button>
                     <button onClick={() => setPreviewId(previewId === id ? null : id)}>
                       {previewId === id ? "미리보기 닫기" : "미리보기"}
                     </button>

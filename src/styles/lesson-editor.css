@@ -52,7 +52,7 @@
   height: 88px;
   padding: 0 max(24px, calc((100vw - 1080px) / 2));
   display: grid;
-  grid-template-columns: repeat(5, 1fr);
+  grid-template-columns: repeat(6, minmax(0, 1fr));
   align-items: center;
   border-bottom: 1px solid #e2e6eb;
   background: white;
@@ -100,10 +100,10 @@
   color: #383e9e;
 }
 .editor-progress i {
-  width: calc(100% - 126px);
+  width: calc(100% - 45px);
   height: 1px;
   position: absolute;
-  left: 112px;
+  left: 38px;
   background: #e0e4e9;
 }
 .editor-workspace {
@@ -157,6 +157,9 @@
 .editor-field.wide {
   grid-column: 1 / -1;
 }
+.editor-fields > .wide {
+  grid-column: 1 / -1;
+}
 .editor-field > span,
 .stage-fields label > span {
   color: #4c576a;
@@ -165,6 +168,7 @@
 }
 .editor-field input,
 .editor-field textarea,
+.editor-field select,
 .stage-form input,
 .stage-form textarea {
   width: 100%;
@@ -185,8 +189,96 @@
   resize: vertical;
   line-height: 1.65;
 }
+
+.editor-field select {
+  height: 39px;
+  padding: 0 10px;
+}
+.resource-file-field input[type="file"] {
+  height: auto;
+  padding: 7px;
+  font-size: 12px;
+}
+
+.subject-entry-list,
+.resource-list-editor {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.repeatable-heading,
+.subject-entry-title,
+.resource-entry-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.repeatable-heading > div {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.repeatable-heading b,
+.subject-entry-title b,
+.resource-entry-heading b {
+  color: #364156;
+  font-size: 13px;
+}
+.repeatable-heading small {
+  color: #8791a1;
+  font-size: 11px;
+}
+.repeatable-add,
+.subject-entry-title button,
+.resource-entry-heading button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  min-height: 32px;
+  padding: 0 10px;
+  border: 1px solid #dfe3ed;
+  border-radius: 8px;
+  color: #4b51ad;
+  background: #fff;
+  font-size: 11px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.subject-entry,
+.resource-entry {
+  padding: 14px;
+  border: 1px solid #e3e7ed;
+  border-radius: 10px;
+  background: #fbfcfe;
+}
+.subject-entry-title,
+.resource-entry-heading {
+  margin-bottom: 11px;
+}
+.subject-entry-title button,
+.resource-entry-heading button {
+  min-height: 27px;
+  color: #778194;
+}
+.subject-entry-fields,
+.resource-entry-fields {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+.resource-empty {
+  margin: 0;
+  padding: 16px;
+  border: 1px dashed #d8deea;
+  border-radius: 9px;
+  color: #858fa0;
+  font-size: 12px;
+}
 .editor-field input:focus,
 .editor-field textarea:focus,
+.editor-field select:focus,
 .stage-form input:focus,
 .stage-form textarea:focus {
   border-color: #858ad0;

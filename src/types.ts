@@ -22,29 +22,48 @@ export type LibraryEntry = {
   kind: string;
   edited: string;
   status: string;
+  draft?: LessonDraft;
+};
+
+export type LessonSubjectDetail = {
+  id: string;
+  name: string;
+  unit: string;
+  concept: string;
+};
+
+export type LessonStage = {
+  name: string;
+  time: string;
+  teacher: string;
+  student: string;
+  materials: string;
+  note: string;
+};
+
+export type LessonResourceKind = "활동지" | "데이터셋" | "코드" | "시뮬레이션" | "참고문헌" | "기타";
+
+export type LessonResource = {
+  id: string;
+  kind: LessonResourceKind;
+  title: string;
+  description: string;
+  url: string;
+  file?: File;
 };
 
 export type LessonDraft = {
-  title: string;
-  grade: string;
-  primary: string;
-  secondary: string;
-  duration: string;
-  intro: string;
-  unit: string;
+  form: LessonEditorForm;
+  stages: LessonStage[];
 };
 
 export type LessonEditorForm = {
   title: string;
   grade: string;
-  primary: string;
-  secondary: string;
-  unit: string;
+  subjects: LessonSubjectDetail[];
   duration: string;
   type: string;
   intro: string;
-  primaryConcept: string;
-  secondaryConcept: string;
   connection: string;
   objectives: string;
   prerequisite: string;
@@ -54,9 +73,12 @@ export type LessonEditorForm = {
   question: string;
   output: string;
   extension: string;
+  supportStrategies: string;
+  safetyNotes: string;
+  ethicsNotes: string;
+  resources: LessonResource[];
   assessment: string;
   criteria: string;
   notes: string;
-  visibility: string;
   tags: string;
 };
