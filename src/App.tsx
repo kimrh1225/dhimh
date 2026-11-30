@@ -14,6 +14,24 @@ type Lesson = {
   visual: ReactNode;
 };
 
+type LibraryEntry = {
+  id: string;
+  lesson: Lesson;
+  kind: string;
+  edited: string;
+  status: string;
+};
+
+type LessonDraft = {
+  title: string;
+  grade: string;
+  primary: string;
+  secondary: string;
+  duration: string;
+  intro: string;
+  unit: string;
+};
+
 const lessons: Lesson[] = [
   {
     id: 1,
@@ -336,10 +354,10 @@ function App() {
   const [editorOpen, setEditorOpen] = useState(false);
   const [editingLesson, setEditingLesson] = useState<Lesson | null>(null);
   const [saved, setSaved] = useState<number[]>([]);
-  const [libraryEntries, setLibraryEntries] = useState([
-    { id: "created-1", lessonId: 2, kind: "내가 만든 수업안", edited: "오늘 10:24", status: "공개" },
-    { id: "draft-1", lessonId: 3, kind: "임시 저장", edited: "어제 16:40", status: "임시 저장" },
-    { id: "imported-1", lessonId: 1, kind: "가져와 수정한 수업안", edited: "11월 20일", status: "비공개" },
+  const [libraryTab, setLibraryTab] = useState("저장한 수업안");
+  const [libraryEntries, setLibraryEntries] = useState<LibraryEntry[]>([
+    { id: "created-1", lesson: lessons[1], kind: "내가 만든 수업안", edited: "오늘 10:24", status: "공개" },
+    { id: "draft-1", lesson: lessons[2], kind: "임시 저장", edited: "어제 16:40", status: "임시 저장" },
   ]);
   const [toast, setToast] = useState("");
 
@@ -358,10 +376,43 @@ function App() {
   };
 
   const toggleSave = (id: number) => {
+    const isRemoving = saved.includes(id);
     setSaved((current) =>
       current.includes(id) ? current.filter((item) => item !== id) : [...current, id],
     );
-    notify(saved.includes(id) ? "보관함에서 삭제했어요." : "내 보관함에 저장했어요.");
+    if (!isRemoving) setLibraryTab("저장한 수업안");
+    notify(isRemoving ? "보관함에서 삭제했어요." : "저장한 수업안 탭에 저장했어요.");
+  };
+
+  const saveDraft = (draft: LessonDraft, existingId?: string) => {
+    const id = existingId ?? `draft-${Date.now()}`;
+    const timestamp = Date.now();
+    const lesson: Lesson = {
+      id: timestamp,
+      title: draft.title.trim() || "제목 없는 임시 저장",
+      description:
+        draft.intro.trim() || `${draft.primary} × ${draft.secondary} · ${draft.unit} 수업안 작성 중`,
+      subjects: [
+        { name: draft.primary || "기준 교과", tone: "indigo" },
+        { name: draft.secondary || "융합 교과", tone: "coral" },
+      ],
+      grade: draft.grade,
+      time: draft.duration,
+      teacher: "서지윤 선생님",
+      rating: "—",
+      saves: 0,
+      accent: "blue",
+      visual: <WaveVisual />,
+    };
+    setLibraryEntries((current) => {
+      const entry = { id, lesson, kind: "임시 저장", edited: "방금", status: "임시 저장" };
+      return existingId
+        ? current.map((item) => (item.id === existingId ? entry : item))
+        : [...current, entry];
+    });
+    setLibraryTab("임시 저장");
+    notify("내 보관함의 임시 저장 탭에 저장했어요.");
+    return id;
   };
 
   const goHomeSection = (name: string) => {
@@ -696,6 +747,8 @@ function App() {
       )}
       {activeNav === "내 보관함" && (
         <MyLibraryWorkspace
+          activeTab={libraryTab}
+          onTabChange={setLibraryTab}
           savedLessons={lessons.filter((lesson) => saved.includes(lesson.id))}
           entries={libraryEntries}
           onOpenLesson={(lesson) => setSelectedLesson(lesson)}
@@ -717,6 +770,7 @@ function App() {
       {editorOpen && (
         <LessonEditor
           initialLesson={editingLesson ?? undefined}
+          onSaveDraft={saveDraft}
           onClose={() => setEditorOpen(false)}
           onNotify={notify}
         />
@@ -742,15 +796,9 @@ function App() {
   );
 }
 
-type LibraryEntry = {
-  id: string;
-  lessonId: number;
-  kind: string;
-  edited: string;
-  status: string;
-};
-
 function MyLibraryWorkspace({
+  activeTab,
+  onTabChange,
   savedLessons,
   entries,
   onOpenLesson,
@@ -759,6 +807,8 @@ function MyLibraryWorkspace({
   onRemoveEntry,
   onBack,
 }: {
+  activeTab: string;
+  onTabChange: (tab: string) => void;
   savedLessons: Lesson[];
   entries: LibraryEntry[];
   onOpenLesson: (lesson: Lesson) => void;
@@ -767,8 +817,7 @@ function MyLibraryWorkspace({
   onRemoveEntry: (id: string) => void;
   onBack: () => void;
 }) {
-  const tabs = ["저장한 수업안", "내가 만든 수업안", "임시 저장", "가져와 수정한 수업안"];
-  const [activeTab, setActiveTab] = useState(tabs[0]);
+  const tabs = ["저장한 수업안", "내가 만든 수업안", "임시 저장"];
   const [query, setQuery] = useState("");
   const [previewId, setPreviewId] = useState<string | null>(null);
   const currentItems =
@@ -784,7 +833,7 @@ function MyLibraryWorkspace({
           .filter((entry) => entry.kind === activeTab)
           .map((entry) => ({
             id: entry.id,
-            lesson: lessons.find((lesson) => lesson.id === entry.lessonId) ?? lessons[0],
+            lesson: entry.lesson,
             edited: entry.edited,
             status: entry.status,
             saved: false,
@@ -827,7 +876,7 @@ function MyLibraryWorkspace({
                 aria-selected={activeTab === tab}
                 className={activeTab === tab ? "active" : ""}
                 onClick={() => {
-                  setActiveTab(tab);
+                  onTabChange(tab);
                   setQuery("");
                   setPreviewId(null);
                 }}
@@ -918,16 +967,19 @@ const editorSteps = [
 
 function LessonEditor({
   initialLesson,
+  onSaveDraft,
   onClose,
   onNotify,
 }: {
   initialLesson?: Lesson;
+  onSaveDraft: (draft: LessonDraft, existingId?: string) => string;
   onClose: () => void;
   onNotify: (message: string) => void;
 }) {
   const [step, setStep] = useState(0);
   const [preview, setPreview] = useState(false);
   const [error, setError] = useState("");
+  const [savedDraftId, setSavedDraftId] = useState<string | undefined>();
   const [form, setForm] = useState(() => ({
     title: initialLesson?.title ?? "",
     grade: initialLesson?.grade ?? "영재학교 1학년",
@@ -1033,7 +1085,7 @@ function LessonEditor({
           <span>마지막 저장 방금 전</span>
           <button
             className="editor-ghost"
-            onClick={() => onNotify("작성 중인 수업안을 임시 저장했어요.")}
+            onClick={() => setSavedDraftId(onSaveDraft(form, savedDraftId))}
           >
             임시 저장
           </button>
@@ -1835,12 +1887,6 @@ function LessonDetail({
             )}
           </div>
           <aside className="detail-aside">
-            <button
-              className="primary-wide"
-              onClick={() => onNotify("이 수업안을 내 수업안으로 복사했어요.")}
-            >
-              <Icon name="copy" size={18} />이 수업안으로 시작하기
-            </button>
             <button className={`secondary-wide ${saved ? "saved" : ""}`} onClick={onSave}>
               <Icon name="bookmark" size={18} />
               {saved ? "보관함에 저장됨" : "내 보관함에 저장"}
